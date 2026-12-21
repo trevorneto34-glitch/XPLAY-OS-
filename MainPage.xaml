@@ -1,41 +1,59 @@
+
 <Page
     x:Class="CloudPlayX.MainPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Grid Background="#090D18">
-        <StackPanel Padding="30" Spacing="20">
-            <TextBlock Text="CLOUDPLAY X"
-                       FontSize="32"
-                       FontWeight="Bold"
-                       Foreground="#00E5FF"/>
+        <ScrollViewer>
+            <StackPanel Padding="30" Spacing="20">
 
-            <TextBlock Text="PC GAMES • XBOX SERIES"
-                       Foreground="White"
-                       FontSize="16"/>
+                <TextBlock Text="CLOUDPLAY X"
+                           FontSize="32"
+                           FontWeight="Bold"
+                           Foreground="#00E5FF"/>
 
-            <Border Background="#18243A"
-                    CornerRadius="15"
-                    Padding="20">
-                <StackPanel Spacing="12">
-                    <TextBlock Text="CUPHEAD"
-                               FontSize="26"
-                               FontWeight="Bold"
-                               Foreground="White"/>
+                <TextBlock Text="PC GAMES • XBOX SERIES"
+                           Foreground="White"
+                           FontSize="16"/>
 
-                    <TextBlock Text="Jogo demonstrativo • Compatibilidade ainda não verificada"
-                               Foreground="#B8C7D9"
-                               TextWrapping="Wrap"/>
+                <Border Background="#18243A"
+                        CornerRadius="15"
+                        Padding="20">
 
-                    <Button Content="VERIFICAR COMPATIBILIDADE"
+                    <StackPanel Spacing="12">
+
+                        <TextBlock Text="CUPHEAD"
+                                   FontSize="26"
+                                   FontWeight="Bold"
+                                   Foreground="White"/>
+
+                        <TextBlock
+                            Text="Jogo demonstrativo • Compatibilidade ainda não verificada"
+                            Foreground="#B8C7D9"
+                            TextWrapping="Wrap"/>
+
+                        <Button
+                            Content="VERIFICAR COMPATIBILIDADE"
                             Background="#00BBD4"
-                            Foreground="Black"/>
-                </StackPanel>
-            </Border>
+                            Foreground="Black"
+                            Click="VerificarCompatibilidade_Click"/>
 
-            <TextBlock Text="Mais jogos em breve..."
-                       Foreground="White"
-                       FontSize="18"/>
-        </StackPanel>
+                        <TextBlock
+                            x:Name="ResultadoText"
+                            Text="Aguardando análise..."
+                            Foreground="#00E5FF"
+                            TextWrapping="Wrap"
+                            FontSize="14"/>
+
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Mais jogos em breve..."
+                           Foreground="White"
+                           FontSize="18"/>
+
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </Page>
