@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "example-win32-x64",
+      "displayName": "Perfil de exemplo Win32 x64",
+      "executable": "Game.exe",
+      "architecture": "X64",
+      "status": "Unknown",
+      "testedOn": [],
+      "notes": "Perfil demonstrativo, compatibilidade não verificada.",
+      "requirements": {
+        "minimumRamMb": null,
+        "requiresDirectX": null,
+        "requiresVulkan": null
+      },
+      "launch": {
+        "arguments": "",
+        "workingDirectory": "."
+      },
+      "graphics": {
+        "resolution": "1280x720",
+        "fullscreen": false,
+        "preset": "Low"
+      },
+      "input": {
+        "controllerProfile": "xbox-standard"
+      }
+    }
+  ]
+}
