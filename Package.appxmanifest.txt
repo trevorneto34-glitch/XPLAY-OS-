@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
+  IgnorableNamespaces="uap mp">
+
+  <Identity
+    Name="CloudPlayX"
+    Publisher="CN=CloudPlayX"
+    Version="1.0.0.0" />
+
+  <Properties>
+    <DisplayName>CloudPlay X Native</DisplayName>
+    <PublisherDisplayName>CloudPlay X</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily
+      Name="Windows.Xbox"
+      MinVersion="10.0.17763.0"
+      MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="pt-BR" />
+  </Resources>
+
+  <Applications>
+    <Application
+      Id="App"
+      Executable="$targetnametoken$.exe"
+      EntryPoint="CloudPlayX.App">
+
+      <uap:VisualElements
+        DisplayName="CloudPlay X"
+        Description="Launcher experimental de jogos"
+        BackgroundColor="#090D18"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+
+        <uap:DefaultTile />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+</Package>
