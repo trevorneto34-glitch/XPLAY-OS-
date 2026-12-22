@@ -16,6 +16,7 @@ namespace XPLAY_OS
             GamesPanel.Visibility = Visibility.Collapsed;
             SteamPanel.Visibility = Visibility.Collapsed;
             EpicPanel.Visibility = Visibility.Collapsed;
+            GameSourcesPanel.Visibility = Visibility.Collapsed;
             LibraryPanel.Visibility = Visibility.Collapsed;
             SettingsPanel.Visibility = Visibility.Collapsed;
 
@@ -43,6 +44,11 @@ namespace XPLAY_OS
                     StatusText.Text = "Área Epic Games";
                     break;
 
+                case "GameSources":
+                    GameSourcesPanel.Visibility = Visibility.Visible;
+                    StatusText.Text = "XPLAY Game Sources";
+                    break;
+
                 case "Library":
                     LibraryPanel.Visibility = Visibility.Visible;
                     StatusText.Text = "Biblioteca";
@@ -59,14 +65,10 @@ namespace XPLAY_OS
             object sender,
             RoutedEventArgs e)
         {
-            if (SidebarOverlay.Visibility == Visibility.Visible)
-            {
-                SidebarOverlay.Visibility = Visibility.Collapsed;
-            }
-            else
-            {
-                SidebarOverlay.Visibility = Visibility.Visible;
-            }
+            SidebarOverlay.Visibility =
+                SidebarOverlay.Visibility == Visibility.Visible
+                ? Visibility.Collapsed
+                : Visibility.Visible;
         }
 
         private void CloseMenu_Click(
@@ -76,51 +78,42 @@ namespace XPLAY_OS
             SidebarOverlay.Visibility = Visibility.Collapsed;
         }
 
-        private void Home_Click(
-            object sender,
-            RoutedEventArgs e)
+        private void Home_Click(object sender, RoutedEventArgs e)
         {
             ShowPanel("Home");
         }
 
-        private void Games_Click(
-            object sender,
-            RoutedEventArgs e)
+        private void Games_Click(object sender, RoutedEventArgs e)
         {
             ShowPanel("Games");
         }
 
-        private void Explore_Click(
-            object sender,
-            RoutedEventArgs e)
+        private void Explore_Click(object sender, RoutedEventArgs e)
         {
             ShowPanel("Games");
         }
 
-        private void Steam_Click(
-            object sender,
-            RoutedEventArgs e)
+        private void Steam_Click(object sender, RoutedEventArgs e)
         {
             ShowPanel("Steam");
         }
 
-        private void Epic_Click(
-            object sender,
-            RoutedEventArgs e)
+        private void Epic_Click(object sender, RoutedEventArgs e)
         {
             ShowPanel("Epic");
         }
 
-        private void Library_Click(
-            object sender,
-            RoutedEventArgs e)
+        private void GameSources_Click(object sender, RoutedEventArgs e)
+        {
+            ShowPanel("GameSources");
+        }
+
+        private void Library_Click(object sender, RoutedEventArgs e)
         {
             ShowPanel("Library");
         }
 
-        private void Settings_Click(
-            object sender,
-            RoutedEventArgs e)
+        private void Settings_Click(object sender, RoutedEventArgs e)
         {
             ShowPanel("Settings");
         }
