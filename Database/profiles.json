@@ -1,32 +1,19 @@
-
 {
-  "schemaVersion": 1,
+  "version": "1.0",
   "profiles": [
     {
-      "id": "example-win32-x64",
-      "displayName": "Perfil de exemplo Win32 x64",
-      "executable": "Game.exe",
-      "architecture": "X64",
-      "status": "Unknown",
-      "testedOn": [],
-      "notes": "Perfil demonstrativo, compatibilidade não verificada.",
-      "requirements": {
-        "minimumRamMb": null,
-        "requiresDirectX": null,
-        "requiresVulkan": null
-      },
-      "launch": {
-        "arguments": "",
-        "workingDirectory": "."
-      },
-      "graphics": {
-        "resolution": "1280x720",
-        "fullscreen": false,
-        "preset": "Low"
-      },
-      "input": {
-        "controllerProfile": "xbox-standard"
-      }
+      "id": "default",
+      "name": "Jogador 1",
+      "avatar": "default",
+      "createdAt": "2026-12-22",
+      "lastPlayed": null,
+      "games": []
     }
-  ]
+  ],
+  "settings": {
+    "language": "pt-BR",
+    "theme": "dark",
+    "accentColor": "#D8B45A",
+    "soundEnabled": true
+  }
 }
