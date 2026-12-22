@@ -836,6 +836,10 @@
                             Style="{StaticResource NavigationButton}"
                             Margin="0,0,0,9"
                             Click="Epic_Click"/>
+                            <Button Content="✧    GAME SOURCES"
+        Style="{StaticResource NavigationButton}"
+        Margin="0,0,0,9"
+        Click="GameSources_Click"/>
 
                     <Button Content="▤    BIBLIOTECA"
                             Style="{StaticResource NavigationButton}"
