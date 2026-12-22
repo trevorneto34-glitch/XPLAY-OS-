@@ -10,24 +10,119 @@ namespace XPLAY_OS
             this.InitializeComponent();
         }
 
-        private void Home_Click(object sender, RoutedEventArgs e)
+        private void ShowPanel(string page)
         {
-            StatusText.Text = "Bem-vindo à tela inicial do XPLAY-OS!";
+            HomePanel.Visibility = Visibility.Collapsed;
+            GamesPanel.Visibility = Visibility.Collapsed;
+            SteamPanel.Visibility = Visibility.Collapsed;
+            EpicPanel.Visibility = Visibility.Collapsed;
+            LibraryPanel.Visibility = Visibility.Collapsed;
+            SettingsPanel.Visibility = Visibility.Collapsed;
+
+            SidebarOverlay.Visibility = Visibility.Collapsed;
+
+            switch (page)
+            {
+                case "Home":
+                    HomePanel.Visibility = Visibility.Visible;
+                    StatusText.Text = "Tela inicial";
+                    break;
+
+                case "Games":
+                    GamesPanel.Visibility = Visibility.Visible;
+                    StatusText.Text = "Meus jogos";
+                    break;
+
+                case "Steam":
+                    SteamPanel.Visibility = Visibility.Visible;
+                    StatusText.Text = "Área Steam";
+                    break;
+
+                case "Epic":
+                    EpicPanel.Visibility = Visibility.Visible;
+                    StatusText.Text = "Área Epic Games";
+                    break;
+
+                case "Library":
+                    LibraryPanel.Visibility = Visibility.Visible;
+                    StatusText.Text = "Biblioteca";
+                    break;
+
+                case "Settings":
+                    SettingsPanel.Visibility = Visibility.Visible;
+                    StatusText.Text = "Configurações";
+                    break;
+            }
         }
 
-        private void Games_Click(object sender, RoutedEventArgs e)
+        private void MenuToggle_Click(
+            object sender,
+            RoutedEventArgs e)
         {
-            StatusText.Text = "Área de jogos: biblioteca em desenvolvimento.";
+            if (SidebarOverlay.Visibility == Visibility.Visible)
+            {
+                SidebarOverlay.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                SidebarOverlay.Visibility = Visibility.Visible;
+            }
         }
 
-        private void Library_Click(object sender, RoutedEventArgs e)
+        private void CloseMenu_Click(
+            object sender,
+            RoutedEventArgs e)
         {
-            StatusText.Text = "Sua biblioteca de jogos aparecerá aqui.";
+            SidebarOverlay.Visibility = Visibility.Collapsed;
         }
 
-        private void Settings_Click(object sender, RoutedEventArgs e)
+        private void Home_Click(
+            object sender,
+            RoutedEventArgs e)
         {
-            StatusText.Text = "Configurações do XPLAY-OS.";
+            ShowPanel("Home");
+        }
+
+        private void Games_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            ShowPanel("Games");
+        }
+
+        private void Explore_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            ShowPanel("Games");
+        }
+
+        private void Steam_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            ShowPanel("Steam");
+        }
+
+        private void Epic_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            ShowPanel("Epic");
+        }
+
+        private void Library_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            ShowPanel("Library");
+        }
+
+        private void Settings_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            ShowPanel("Settings");
         }
     }
 }
