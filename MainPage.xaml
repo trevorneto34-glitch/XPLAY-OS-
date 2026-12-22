@@ -283,6 +283,12 @@
                                     <TextBlock Text="Loja e Biblioteca de Jogos"
            Foreground="#B5E5DB"
            FontSize="12"/>
+           
+<Button Content="✧    GAME SOURCES"
+        Style="{StaticResource NavigationButton}"
+        Margin="0,0,0,9"
+        Click="GameSources_Click"/>
+
                                 </StackPanel>
                             </Border>
                         </Grid>
