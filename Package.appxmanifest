@@ -2,21 +2,17 @@
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
-  IgnorableNamespaces="uap">
+  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
+  IgnorableNamespaces="uap mp">
 
   <Identity
     Name="XPLAYOS"
     Publisher="CN=CloudPlayX"
     Version="1.0.0.0" />
 
-  <Properties>
-  <DisplayName>XPLAY-OS</DisplayName>
-  <PublisherDisplayName>CloudPlayX</PublisherDisplayName>
-  <Logo>Assets\StoreLogo.png</Logo>
-  <PhoneIdentity
+  <mp:PhoneIdentity
     PhoneProductId="00000000-0000-0000-0000-000000000001"
-    PhonePublisherId="00000000-0000-0000-0000-000000000001" />
-</Properties>
+    PhonePublisherId="00000000-0000-0000-0000-000000000000" />
 
   <Properties>
     <DisplayName>XPLAY-OS</DisplayName>
@@ -49,7 +45,9 @@
         Square44x44Logo="Assets\Square44x44Logo.png">
 
         <uap:DefaultTile />
-        <uap:SplashScreen Image="Assets\Square150x150Logo.png" />
+
+        <uap:SplashScreen
+          Image="Assets\Square150x150Logo.png" />
 
       </uap:VisualElements>
     </Application>
