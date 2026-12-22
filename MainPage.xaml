@@ -432,13 +432,13 @@
                         Padding="28">
 
                         <StackPanel>
-                            <TextBlock
-                                <TextBlock Text="Loja e Biblioteca de Jogos"
-           Foreground="#B5E5DB"
-           FontSize="12"/>
-                                Foreground="White"
-                                FontSize="20"
-                                FontWeight="Bold"/>
+                            
+         
+<TextBlock
+    Text="Loja e Biblioteca de Jogos"
+    Foreground="White"
+    FontSize="20"
+    FontWeight="Bold"/>
 
                             <TextBlock
                                 Text="Aqui ficará a área de organização e acesso aos jogos Epic compatíveis com o XPLAY OS."
