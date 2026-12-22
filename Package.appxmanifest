@@ -9,6 +9,10 @@
     Publisher="CN=CloudPlayX"
     Version="1.0.0.0" />
 
+  <PhoneIdentity
+    PhoneProductId="00000000-0000-0000-0000-000000000001"
+    PhonePublisherId="00000000-0000-0000-0000-000000000001" />
+
   <Properties>
     <DisplayName>XPLAY-OS</DisplayName>
     <PublisherDisplayName>CloudPlayX</PublisherDisplayName>
@@ -40,9 +44,7 @@
         Square44x44Logo="Assets\Square44x44Logo.png">
 
         <uap:DefaultTile />
-
-        <uap:SplashScreen
-          Image="Assets\Square150x150Logo.png" />
+        <uap:SplashScreen Image="Assets\Square150x150Logo.png" />
 
       </uap:VisualElements>
     </Application>
