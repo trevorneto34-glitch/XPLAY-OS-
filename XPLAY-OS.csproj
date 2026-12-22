@@ -50,11 +50,9 @@
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
     </Compile>
-
     <Compile Include="MainPage.xaml.cs">
       <DependentUpon>MainPage.xaml</DependentUpon>
     </Compile>
-
     <Compile Include="XPLAY.Runtime\PE\PeHeaderReader.cs" />
   </ItemGroup>
 
@@ -62,7 +60,6 @@
     <ApplicationDefinition Include="App.xaml">
       <Generator>MSBuild:Compile</Generator>
     </ApplicationDefinition>
-
     <Page Include="MainPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -71,6 +68,9 @@
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest" />
     <Content Include="DATABASE\profiles.json" />
+    <Content Include="Assets\StoreLogo.png" />
+    <Content Include="Assets\Square150x150Logo.png" />
+    <Content Include="Assets\Square44x44Logo.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -80,3 +80,4 @@
   <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets" />
 
 </Project>
+ 
