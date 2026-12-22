@@ -17,5 +17,15 @@ jobs:
       - name: Preparar MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Compilar CloudPlay X
-        run: msbuild XPLAY-OS.csproj /restore /p:Configuration=Release /p:Platform=x64 /p:AppxPackage=false
+      - name: Gerar pacote CloudPlay X
+        run: msbuild XPLAY-OS.csproj /restore /p:Configuration=Release /p:Platform=x64 /p:AppxPackage=true /p:AppxBundle=Never /p:AppxPackageSigningEnabled=false
+
+      - name: Publicar arquivos gerados
+        uses: actions/upload-artifact@v4
+        with:
+          name: CloudPlayX-Instalador
+          path: |
+            AppPackages/**
+            bin/x64/Release/**
+          if-no-files-found: warn
+          retention-days: 14
