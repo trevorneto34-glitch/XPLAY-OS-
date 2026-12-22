@@ -2,6 +2,7 @@ using System;
 using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
 using Windows.UI.Xaml;
+using Windows.UI.Xaml.Controls;
 
 namespace XPLAY_OS
 {
@@ -9,8 +10,8 @@ namespace XPLAY_OS
     {
         public App()
         {
-            this.InitializeComponent();
-            this.Suspending += OnSuspending;
+            InitializeComponent();
+            Suspending += OnSuspending;
         }
 
         protected override void OnLaunched(LaunchActivatedEventArgs e)
@@ -36,7 +37,8 @@ namespace XPLAY_OS
             object sender,
             Windows.UI.Xaml.Navigation.NavigationFailedEventArgs e)
         {
-            throw new Exception("Falha ao abrir a página: " + e.SourcePageType.FullName);
+            throw new Exception(
+                "Falha ao abrir: " + e.SourcePageType.FullName);
         }
 
         private void OnSuspending(
