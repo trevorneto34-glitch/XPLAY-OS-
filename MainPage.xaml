@@ -438,7 +438,9 @@
 
                         <StackPanel>
                             <TextBlock
-                                Text="INTEGRAÇÃO EM DESENVOLVIMENTO"
+                                <TextBlock Text="Loja e Biblioteca de Jogos"
+           Foreground="#B5E5DB"
+           FontSize="12"/>
                                 Foreground="White"
                                 FontSize="20"
                                 FontWeight="Bold"/>
