@@ -5,6 +5,7 @@
     Background="#080B14">
 
     <Page.Resources>
+
         <Style x:Key="ActionButton" TargetType="Button">
             <Setter Property="Background" Value="#1A2940"/>
             <Setter Property="Foreground" Value="White"/>
@@ -33,9 +34,11 @@
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
+
     </Page.Resources>
 
     <Grid Background="#080B14">
+
         <Grid.RowDefinitions>
             <RowDefinition Height="76"/>
             <RowDefinition Height="*"/>
@@ -43,7 +46,9 @@
         </Grid.RowDefinitions>
 
         <!-- HEADER -->
+
         <Grid Grid.Row="0" Margin="30,0">
+
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
@@ -62,38 +67,50 @@
             <StackPanel Grid.Column="1"
                         VerticalAlignment="Center"
                         Margin="18,0,0,0">
+
                 <TextBlock Text="XPLAY OS"
                            Foreground="White"
                            FontSize="25"
                            FontWeight="Bold"/>
+
                 <TextBlock Text="YOUR GAMING SPACE"
                            Foreground="#19B5FE"
                            FontSize="10"
                            FontWeight="Bold"/>
+
             </StackPanel>
 
             <StackPanel Grid.Column="2"
                         VerticalAlignment="Center"
                         HorizontalAlignment="Right">
+
                 <TextBlock Text="● XPLAY READY"
                            Foreground="#50E6B0"
                            FontSize="12"
                            FontWeight="Bold"
                            HorizontalAlignment="Right"/>
+
                 <TextBlock Text="XBOX SERIES"
                            Foreground="#8193AE"
                            FontSize="10"
                            HorizontalAlignment="Right"/>
+
             </StackPanel>
+
         </Grid>
 
         <!-- MAIN CONTENT -->
+
         <Grid Grid.Row="1" Margin="30,8,30,12">
 
             <!-- HOME -->
-            <Grid x:Name="HomePanel" Visibility="Visible">
+
+            <Grid x:Name="HomePanel"
+                  Visibility="Visible">
+
                 <ScrollViewer VerticalScrollBarVisibility="Hidden"
                               HorizontalScrollBarVisibility="Disabled">
+
                     <StackPanel>
 
                         <Border Height="270"
@@ -102,7 +119,9 @@
                                 Background="#142B49"
                                 BorderBrush="#285477"
                                 BorderThickness="1">
+
                             <Grid>
+
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="1.3*"/>
                                     <ColumnDefinition Width="*"/>
@@ -110,6 +129,7 @@
 
                                 <StackPanel Grid.Column="0"
                                             VerticalAlignment="Center">
+
                                     <TextBlock Text="BEM-VINDO AO XPLAY"
                                                Foreground="#4DD9FF"
                                                FontSize="12"
@@ -132,56 +152,46 @@
                                             Style="{StaticResource PrimaryButton}"
                                             HorizontalAlignment="Left"
                                             Click="Explore_Click"/>
+
                                 </StackPanel>
 
                                 <Grid Grid.Column="1">
+
                                     <Ellipse Width="220"
                                              Height="220"
                                              Fill="#0B4779"
                                              Opacity="0.7"
                                              HorizontalAlignment="Center"
                                              VerticalAlignment="Center"/>
+
                                     <Ellipse Width="160"
                                              Height="160"
                                              Fill="#087EBD"
                                              Opacity="0.8"
                                              HorizontalAlignment="Center"
                                              VerticalAlignment="Center"/>
+
                                     <TextBlock Text="X"
                                                Foreground="White"
                                                FontSize="115"
                                                FontWeight="Bold"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"/>
+
                                 </Grid>
+
                             </Grid>
+
                         </Border>
 
-                        <Grid Margin="0,25,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel>
-                                <TextBlock Text="CONTINUE JOGANDO"
-                                           Foreground="White"
-                                           FontSize="22"
-                                           FontWeight="Bold"/>
-                                <TextBlock Text="Acesse rapidamente suas plataformas."
-                                           Foreground="#8193AE"
-                                           FontSize="13"
-                                           Margin="0,4,0,0"/>
-                            </StackPanel>
-
-                            <Button Grid.Column="1"
-                                    Content="BIBLIOTECA →"
-                                    Style="{StaticResource ActionButton}"
-                                    VerticalAlignment="Center"
-                                    Click="Library_Click"/>
-                        </Grid>
+                        <TextBlock Text="CONTINUE JOGANDO"
+                                   Foreground="White"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Margin="0,25,0,12"/>
 
                         <Grid>
+
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
@@ -195,20 +205,26 @@
                                     Padding="16"
                                     Margin="0,0,7,0"
                                     Click="Games_Click">
+
                                 <StackPanel VerticalAlignment="Bottom"
                                             HorizontalAlignment="Left">
+
                                     <TextBlock Text="XPLAY LIBRARY"
                                                Foreground="#69D9FF"
                                                FontSize="11"/>
+
                                     <TextBlock Text="Meus jogos"
                                                Foreground="White"
                                                FontSize="20"
                                                FontWeight="Bold"
                                                Margin="0,8,0,3"/>
+
                                     <TextBlock Text="Sua coleção pessoal"
                                                Foreground="#B7C9DF"
                                                FontSize="12"/>
+
                                 </StackPanel>
+
                             </Button>
 
                             <Button Grid.Column="1"
@@ -218,20 +234,26 @@
                                     Padding="16"
                                     Margin="4,0"
                                     Click="Steam_Click">
+
                                 <StackPanel VerticalAlignment="Bottom"
                                             HorizontalAlignment="Left">
+
                                     <TextBlock Text="PC GAMING"
                                                Foreground="#C4A8FF"
                                                FontSize="11"/>
+
                                     <TextBlock Text="Steam"
                                                Foreground="White"
                                                FontSize="20"
                                                FontWeight="Bold"
                                                Margin="0,8,0,3"/>
-                                    <TextBlock Text="Área Steam"
+
+                                    <TextBlock Text="Catálogo Steam"
                                                Foreground="#D0C4E8"
                                                FontSize="12"/>
+
                                 </StackPanel>
+
                             </Button>
 
                             <Button Grid.Column="2"
@@ -241,21 +263,28 @@
                                     Padding="16"
                                     Margin="7,0,0,0"
                                     Click="Epic_Click">
+
                                 <StackPanel VerticalAlignment="Bottom"
                                             HorizontalAlignment="Left">
+
                                     <TextBlock Text="PC GAMING"
                                                Foreground="#7FFFE0"
                                                FontSize="11"/>
+
                                     <TextBlock Text="Epic Games"
                                                Foreground="White"
                                                FontSize="20"
                                                FontWeight="Bold"
                                                Margin="0,8,0,3"/>
+
                                     <TextBlock Text="Área Epic Games"
                                                Foreground="#B5E5DB"
                                                FontSize="12"/>
+
                                 </StackPanel>
+
                             </Button>
+
                         </Grid>
 
                         <TextBlock Text="ACESSO RÁPIDO"
@@ -265,6 +294,7 @@
                                    Margin="0,25,0,12"/>
 
                         <Grid Margin="0,0,0,20">
+
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
@@ -288,15 +318,24 @@
                                     Style="{StaticResource ActionButton}"
                                     Margin="7,0,0,0"
                                     Click="Settings_Click"/>
+
                         </Grid>
+
                     </StackPanel>
+
                 </ScrollViewer>
+
             </Grid>
 
             <!-- GAMES -->
-            <Grid x:Name="GamesPanel" Visibility="Collapsed">
+
+            <Grid x:Name="GamesPanel"
+                  Visibility="Collapsed">
+
                 <ScrollViewer VerticalScrollBarVisibility="Hidden">
+
                     <StackPanel>
+
                         <TextBlock Text="MEUS JOGOS"
                                    Foreground="White"
                                    FontSize="32"
@@ -313,72 +352,99 @@
                                 BorderBrush="#263D59"
                                 BorderThickness="1"
                                 Padding="26">
+
                             <StackPanel>
+
                                 <TextBlock Text="XPLAY GAME COLLECTION"
                                            Foreground="#4DD9FF"
                                            FontSize="12"
                                            FontWeight="Bold"/>
+
                                 <TextBlock Text="Sua biblioteca está pronta para receber jogos."
                                            Foreground="White"
                                            FontSize="22"
                                            FontWeight="Bold"
                                            TextWrapping="Wrap"
                                            Margin="0,12,0,8"/>
+
                                 <TextBlock Text="Os jogos adicionados e compatíveis aparecerão nesta área."
                                            Foreground="#A9B9CF"
                                            FontSize="15"
                                            TextWrapping="Wrap"/>
+
                                 <Button Content="ABRIR GAME SOURCES"
                                         Style="{StaticResource PrimaryButton}"
                                         HorizontalAlignment="Left"
                                         Margin="0,20,0,0"
                                         Click="GameSources_Click"/>
+
                             </StackPanel>
+
                         </Border>
+
                     </StackPanel>
+
                 </ScrollViewer>
+
             </Grid>
 
-            <!-- STEAM -->
-            <Grid x:Name="SteamPanel" Visibility="Collapsed">
+            <!-- STEAM: CONTEÚDO CRIADO PELO C# -->
+
+            <Grid x:Name="SteamPanel"
+                  Visibility="Collapsed"/>
+
+            <!-- EPIC -->
+
+            <Grid x:Name="EpicPanel"
+                  Visibility="Collapsed">
+
                 <ScrollViewer VerticalScrollBarVisibility="Hidden">
+
                     <StackPanel>
-                        <TextBlock Text="STEAM"
+
+                        <TextBlock Text="EPIC GAMES"
                                    Foreground="White"
-                                   FontSize="38"
+                                   FontSize="36"
                                    FontWeight="Bold"
                                    Margin="0,10,0,5"/>
-                        <TextBlock Text="SUA ÁREA STEAM"
-                                   Foreground="#19B5FE"
+
+                        <TextBlock Text="EPIC GAMES DISCOVERY"
+                                   Foreground="#7FFFE0"
                                    FontSize="13"
                                    FontWeight="Bold"
                                    Margin="0,0,0,22"/>
 
-                        <Border Background="#17243A"
+                        <Border Background="#174344"
                                 CornerRadius="18"
-                                Padding="28"
-                                BorderBrush="#344B68"
+                                Padding="26"
+                                BorderBrush="#286A68"
                                 BorderThickness="1">
+
                             <StackPanel>
-                                <TextBlock Text="STEAM HUB"
-                                           Foreground="#AFC9E8"
+
+                                <TextBlock Text="XPLAY EPIC HUB"
+                                           Foreground="#7FFFE0"
                                            FontSize="12"
                                            FontWeight="Bold"/>
-                                <TextBlock Text="Sua biblioteca Steam no XPLAY."
+
+                                <TextBlock Text="Explore o universo Epic Games."
                                            Foreground="White"
-                                           FontSize="25"
+                                           FontSize="24"
                                            FontWeight="Bold"
                                            TextWrapping="Wrap"
                                            Margin="0,12,0,8"/>
-                                <TextBlock Text="Esta área será usada para organizar informações e acessar recursos Steam compatíveis com a plataforma."
-                                           Foreground="#B0C0D5"
+
+                                <TextBlock Text="Uma área dedicada aos jogos, novidades e ofertas da Epic Games."
+                                           Foreground="#B5E5DB"
                                            FontSize="15"
                                            TextWrapping="Wrap"/>
+
                             </StackPanel>
+
                         </Border>
 
                         <TextBlock Text="STATUS DA INTEGRAÇÃO"
-                                   Foreground="#19B5FE"
+                                   Foreground="#7FFFE0"
                                    FontSize="12"
                                    FontWeight="Bold"
                                    Margin="0,22,0,10"/>
@@ -386,75 +452,29 @@
                         <Border Background="#111A2B"
                                 CornerRadius="12"
                                 Padding="18">
-                            <TextBlock Text="Integração em desenvolvimento"
+
+                            <TextBlock Text="Integração Epic em desenvolvimento"
                                        Foreground="White"
                                        FontSize="17"
                                        FontWeight="SemiBold"/>
+
                         </Border>
+
                     </StackPanel>
+
                 </ScrollViewer>
-            </Grid>
 
-            <!-- EPIC -->
-            <Grid x:Name="EpicPanel" Visibility="Collapsed">
-                <ScrollViewer VerticalScrollBarVisibility="Hidden">
-                    <StackPanel>
-                        <TextBlock Text="EPIC GAMES"
-                                   Foreground="White"
-                                   FontSize="38"
-                                   FontWeight="Bold"
-                                   Margin="0,10,0,5"/>
-                        <TextBlock Text="SUA ÁREA EPIC"
-                                   Foreground="#B69AFF"
-                                   FontSize="13"
-                                   FontWeight="Bold"
-                                   Margin="0,0,0,22"/>
-
-                        <Border Background="#242039"
-                                CornerRadius="18"
-                                Padding="28"
-                                BorderBrush="#514274"
-                                BorderThickness="1">
-                            <StackPanel>
-                                <TextBlock Text="EPIC GAMES HUB"
-                                           Foreground="#C4A8FF"
-                                           FontSize="12"
-                                           FontWeight="Bold"/>
-                                <TextBlock Text="Sua coleção Epic em um só lugar."
-                                           Foreground="White"
-                                           FontSize="25"
-                                           FontWeight="Bold"
-                                           TextWrapping="Wrap"
-                                           Margin="0,12,0,8"/>
-                                <TextBlock Text="Esta área será usada para organizar informações e acessar recursos Epic compatíveis com a plataforma."
-                                           Foreground="#C3BBD9"
-                                           FontSize="15"
-                                           TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Border>
-
-                        <TextBlock Text="STATUS DA INTEGRAÇÃO"
-                                   Foreground="#B69AFF"
-                                   FontSize="12"
-                                   FontWeight="Bold"
-                                   Margin="0,22,0,10"/>
-
-                        <Border Background="#171629"
-                                CornerRadius="12"
-                                Padding="18">
-                            <TextBlock Text="Integração em desenvolvimento"
-                                       Foreground="White"
-                                       FontSize="17"
-                                       FontWeight="SemiBold"/>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
             </Grid>
 
             <!-- GAME SOURCES -->
-            <Grid x:Name="GameSourcesPanel" Visibility="Collapsed">
+
+            <Grid x:Name="GameSourcesPanel"
+                  Visibility="Collapsed">
+
                 <ScrollViewer VerticalScrollBarVisibility="Hidden">
+
                     <StackPanel>
+
                         <TextBlock Text="XPLAY DISCOVERY"
                                    Foreground="#4DD9FF"
                                    FontSize="12"
@@ -477,22 +497,28 @@
                                 Padding="25"
                                 BorderBrush="#285477"
                                 BorderThickness="1">
+
                             <StackPanel>
+
                                 <TextBlock Text="DISCOVERY CENTER"
                                            Foreground="#4DD9FF"
                                            FontSize="12"
                                            FontWeight="Bold"/>
+
                                 <TextBlock Text="UM UNIVERSO DE JOGOS."
                                            Foreground="White"
                                            FontSize="27"
                                            FontWeight="Bold"
                                            TextWrapping="Wrap"
                                            Margin="0,10,0,7"/>
+
                                 <TextBlock Text="Centralize catálogos e informações de jogos em uma única interface."
                                            Foreground="#C1D2E8"
                                            FontSize="15"
                                            TextWrapping="Wrap"/>
+
                             </StackPanel>
+
                         </Border>
 
                         <TextBlock Text="EXPLORE"
@@ -502,6 +528,7 @@
                                    Margin="0,22,0,12"/>
 
                         <Grid>
+
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
@@ -513,21 +540,27 @@
                                     CornerRadius="14"
                                     Padding="15"
                                     Margin="0,0,7,0">
+
                                 <StackPanel>
+
                                     <TextBlock Text="01"
                                                Foreground="#65DFFF"
                                                FontSize="13"
                                                FontWeight="Bold"/>
+
                                     <TextBlock Text="CATÁLOGOS"
                                                Foreground="White"
                                                FontSize="15"
                                                FontWeight="Bold"
                                                Margin="0,10,0,5"/>
+
                                     <TextBlock Text="Explore jogos."
                                                Foreground="#B8D0E6"
                                                FontSize="12"
                                                TextWrapping="Wrap"/>
+
                                 </StackPanel>
+
                             </Border>
 
                             <Border Grid.Column="1"
@@ -535,21 +568,27 @@
                                     CornerRadius="14"
                                     Padding="15"
                                     Margin="4,0">
+
                                 <StackPanel>
+
                                     <TextBlock Text="02"
                                                Foreground="#C7A7FF"
                                                FontSize="13"
                                                FontWeight="Bold"/>
+
                                     <TextBlock Text="FONTES"
                                                Foreground="White"
                                                FontSize="15"
                                                FontWeight="Bold"
                                                Margin="0,10,0,5"/>
+
                                     <TextBlock Text="Organize serviços."
                                                Foreground="#D0C4E8"
                                                FontSize="12"
                                                TextWrapping="Wrap"/>
+
                                 </StackPanel>
+
                             </Border>
 
                             <Border Grid.Column="2"
@@ -557,22 +596,29 @@
                                     CornerRadius="14"
                                     Padding="15"
                                     Margin="7,0,0,0">
+
                                 <StackPanel>
+
                                     <TextBlock Text="03"
                                                Foreground="#7FFFE0"
                                                FontSize="13"
                                                FontWeight="Bold"/>
+
                                     <TextBlock Text="BIBLIOTECA"
                                                Foreground="White"
                                                FontSize="15"
                                                FontWeight="Bold"
                                                Margin="0,10,0,5"/>
+
                                     <TextBlock Text="Reúna seus jogos."
                                                Foreground="#B5E5DB"
                                                FontSize="12"
                                                TextWrapping="Wrap"/>
+
                                 </StackPanel>
+
                             </Border>
+
                         </Grid>
 
                         <Border Background="#111A2B"
@@ -581,30 +627,44 @@
                                 BorderThickness="1"
                                 Padding="22"
                                 Margin="0,20,0,0">
+
                             <StackPanel>
+
                                 <TextBlock Text="FONTES CONECTADAS"
                                            Foreground="#4DD9FF"
                                            FontSize="12"
                                            FontWeight="Bold"/>
+
                                 <TextBlock Text="Nenhuma fonte adicionada"
                                            Foreground="White"
                                            FontSize="21"
                                            FontWeight="Bold"
                                            Margin="0,9,0,5"/>
+
                                 <TextBlock Text="Quando a função de conexão estiver implementada, suas fontes aparecerão aqui."
                                            Foreground="#AFC2DA"
                                            FontSize="14"
                                            TextWrapping="Wrap"/>
+
                             </StackPanel>
+
                         </Border>
+
                     </StackPanel>
+
                 </ScrollViewer>
+
             </Grid>
 
             <!-- LIBRARY -->
-            <Grid x:Name="LibraryPanel" Visibility="Collapsed">
+
+            <Grid x:Name="LibraryPanel"
+                  Visibility="Collapsed">
+
                 <ScrollViewer VerticalScrollBarVisibility="Hidden">
+
                     <StackPanel>
+
                         <TextBlock Text="MINHA COLEÇÃO"
                                    Foreground="#4DD9FF"
                                    FontSize="12"
@@ -626,22 +686,28 @@
                                 Padding="25"
                                 BorderBrush="#263D59"
                                 BorderThickness="1">
+
                             <StackPanel>
+
                                 <TextBlock Text="XPLAY GAME LIBRARY"
                                            Foreground="#4DD9FF"
                                            FontSize="12"
                                            FontWeight="Bold"/>
+
                                 <TextBlock Text="Sua biblioteca em um só lugar."
                                            Foreground="White"
                                            FontSize="23"
                                            FontWeight="Bold"
                                            TextWrapping="Wrap"
                                            Margin="0,12,0,8"/>
+
                                 <TextBlock Text="A biblioteca unificada será conectada às fontes compatíveis e aos jogos adicionados ao XPLAY OS."
                                            Foreground="#AFC2DA"
                                            FontSize="15"
                                            TextWrapping="Wrap"/>
+
                             </StackPanel>
+
                         </Border>
 
                         <Button Content="ADICIONAR FONTES"
@@ -649,14 +715,22 @@
                                 HorizontalAlignment="Left"
                                 Margin="0,18,0,0"
                                 Click="GameSources_Click"/>
+
                     </StackPanel>
+
                 </ScrollViewer>
+
             </Grid>
 
             <!-- SETTINGS -->
-            <Grid x:Name="SettingsPanel" Visibility="Collapsed">
+
+            <Grid x:Name="SettingsPanel"
+                  Visibility="Collapsed">
+
                 <ScrollViewer VerticalScrollBarVisibility="Hidden">
+
                     <StackPanel>
+
                         <TextBlock Text="XPLAY PERSONALIZATION"
                                    Foreground="#4DD9FF"
                                    FontSize="12"
@@ -677,76 +751,102 @@
                                 CornerRadius="14"
                                 Padding="20"
                                 Margin="0,0,0,10">
+
                             <StackPanel>
+
                                 <TextBlock Text="APARÊNCIA"
                                            Foreground="#42C9F5"
                                            FontSize="13"
                                            FontWeight="Bold"/>
+
                                 <TextBlock Text="Tema, cores e personalização"
                                            Foreground="White"
                                            FontSize="18"
                                            Margin="0,6,0,0"/>
+
                             </StackPanel>
+
                         </Border>
 
                         <Border Background="#14243D"
                                 CornerRadius="14"
                                 Padding="20"
                                 Margin="0,0,0,10">
+
                             <StackPanel>
+
                                 <TextBlock Text="ÁUDIO"
                                            Foreground="#42C9F5"
                                            FontSize="13"
                                            FontWeight="Bold"/>
+
                                 <TextBlock Text="Sons de navegação e efeitos"
                                            Foreground="White"
                                            FontSize="18"
                                            Margin="0,6,0,0"/>
+
                             </StackPanel>
+
                         </Border>
 
                         <Border Background="#14243D"
                                 CornerRadius="14"
                                 Padding="20"
                                 Margin="0,0,0,10">
+
                             <StackPanel>
+
                                 <TextBlock Text="CONTROLE"
                                            Foreground="#42C9F5"
                                            FontSize="13"
                                            FontWeight="Bold"/>
+
                                 <TextBlock Text="Configuração de controles Xbox"
                                            Foreground="White"
                                            FontSize="18"
                                            Margin="0,6,0,0"/>
+
                             </StackPanel>
+
                         </Border>
 
                         <Border Background="#14243D"
                                 CornerRadius="14"
                                 Padding="20">
+
                             <StackPanel>
+
                                 <TextBlock Text="SISTEMA"
                                            Foreground="#42C9F5"
                                            FontSize="13"
                                            FontWeight="Bold"/>
+
                                 <TextBlock Text="XPLAY OS 2.0 - SteamOS Edition"
                                            Foreground="White"
                                            FontSize="18"
                                            Margin="0,6,0,0"/>
+
                                 <TextBlock Text="Interface experimental para Xbox."
                                            Foreground="#91A1BA"
                                            FontSize="13"
                                            Margin="0,5,0,0"/>
+
                             </StackPanel>
+
                         </Border>
+
                     </StackPanel>
+
                 </ScrollViewer>
+
             </Grid>
 
         </Grid>
 
         <!-- FOOTER -->
+
         <Grid Grid.Row="2" Margin="30,0">
+
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
@@ -763,9 +863,11 @@
                        Foreground="#42C9F5"
                        FontSize="10"
                        VerticalAlignment="Center"/>
+
         </Grid>
 
         <!-- SIDEBAR OVERLAY -->
+
         <Grid x:Name="SidebarOverlay"
               Grid.RowSpan="3"
               Visibility="Collapsed"
@@ -786,20 +888,25 @@
                     Padding="22">
 
                 <StackPanel>
+
                     <Grid Margin="0,4,0,28">
+
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
                         <StackPanel>
+
                             <TextBlock Text="XPLAY OS"
                                        Foreground="White"
                                        FontSize="25"
                                        FontWeight="Bold"/>
+
                             <TextBlock Text="MENU PRINCIPAL"
                                        Foreground="#42C9F5"
                                        FontSize="11"/>
+
                         </StackPanel>
 
                         <Button Grid.Column="1"
@@ -808,6 +915,7 @@
                                 Height="42"
                                 Style="{StaticResource ActionButton}"
                                 Click="CloseMenu_Click"/>
+
                     </Grid>
 
                     <Button Content="⌂    INÍCIO"
@@ -849,19 +957,29 @@
                             CornerRadius="12"
                             Padding="14"
                             Margin="0,30,0,0">
+
                         <StackPanel>
+
                             <TextBlock Text="XPLAY EXPERIENCE"
                                        Foreground="#42C9F5"
                                        FontSize="12"
                                        FontWeight="Bold"/>
+
                             <TextBlock Text="Sua central de jogos."
                                        Foreground="#AFC2DA"
                                        FontSize="13"
                                        Margin="0,7,0,0"/>
+
                         </StackPanel>
+
                     </Border>
+
                 </StackPanel>
+
             </Border>
+
         </Grid>
+
     </Grid>
+
 </Page>
