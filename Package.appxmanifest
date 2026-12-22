@@ -11,7 +11,7 @@
     Version="1.0.0.0" />
 
   <mp:PhoneIdentity
-    PhoneProductId="{7D7B5A21-8C4E-4B36-9A10-2F6D8C3E51A9}"
+    PhoneProductId="7D7B5A21-8C4E-4B36-9A10-2F6D8C3E51A9"
     PhonePublisherId="00000000-0000-0000-0000-000000000000" />
 
   <Properties>
