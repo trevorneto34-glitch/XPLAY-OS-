@@ -69,7 +69,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Package.appxmanifest" />
+    <AppxManifest Include="Package.appxmanifest" />
     <Content Include="DATABASE\profiles.json" />
   </ItemGroup>
 
