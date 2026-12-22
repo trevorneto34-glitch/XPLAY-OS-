@@ -9,9 +9,14 @@
     Publisher="CN=CloudPlayX"
     Version="1.0.0.0" />
 
+  <Properties>
+  <DisplayName>XPLAY-OS</DisplayName>
+  <PublisherDisplayName>CloudPlayX</PublisherDisplayName>
+  <Logo>Assets\StoreLogo.png</Logo>
   <PhoneIdentity
     PhoneProductId="00000000-0000-0000-0000-000000000001"
     PhonePublisherId="00000000-0000-0000-0000-000000000001" />
+</Properties>
 
   <Properties>
     <DisplayName>XPLAY-OS</DisplayName>
