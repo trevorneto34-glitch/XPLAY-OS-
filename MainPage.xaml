@@ -489,7 +489,171 @@
             </Grid>
 
             <!-- CONFIGURAÇÕES -->
-            <Grid x:Name="SettingsPanel" Visibility="Collapsed">
+            
+<!-- GAME SOURCES -->
+<Grid x:Name="GameSourcesPanel" Visibility="Collapsed">
+    <ScrollViewer VerticalScrollBarVisibility="Hidden">
+        <StackPanel Spacing="18">
+
+            <StackPanel Margin="0,8,0,4">
+                <TextBlock Text="GAME SOURCES"
+                           Foreground="#4DD9FF"
+                           FontSize="13"
+                           FontWeight="Bold"/>
+                <TextBlock Text="DESCUBRA SUA PRÓXIMA AVENTURA"
+                           Foreground="White"
+                           FontSize="32"
+                           FontWeight="Bold"
+                           Margin="0,8,0,4"/>
+                <TextBlock Text="Seus jogos, suas fontes, sua biblioteca."
+                           Foreground="#91A8C6"
+                           FontSize="16"/>
+            </StackPanel>
+
+            <Border Background="#172D50"
+                    CornerRadius="20"
+                    Padding="28">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="XPLAY DISCOVERY"
+                                   Foreground="#4DD9FF"
+                                   FontSize="12"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="UM UNIVERSO DE JOGOS."
+                                   Foreground="White"
+                                   FontSize="27"
+                                   FontWeight="Bold"
+                                   Margin="0,10,0,6"/>
+                        <TextBlock Text="Explore catálogos, conecte fontes e encontre jogos compatíveis."
+                                   Foreground="#C1D2E8"
+                                   FontSize="15"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <Border Grid.Column="1"
+                            Width="105"
+                            Height="105"
+                            CornerRadius="22"
+                            Background="#174E83"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="X"
+                                   Foreground="White"
+                                   FontSize="76"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <TextBlock Text="EXPLORE"
+                       Foreground="White"
+                       FontSize="21"
+                       FontWeight="Bold"
+                       Margin="0,8,0,0"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0"
+                        Background="#183B59"
+                        CornerRadius="15"
+                        Padding="18"
+                        Margin="0,0,7,0">
+                    <StackPanel>
+                        <TextBlock Text="01"
+                                   Foreground="#65DFFF"
+                                   FontSize="13"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="CATÁLOGO"
+                                   Foreground="White"
+                                   FontSize="17"
+                                   FontWeight="Bold"
+                                   Margin="0,12,0,5"/>
+                        <TextBlock Text="Encontre jogos e veja seus detalhes."
+                                   Foreground="#B8D0E6"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1"
+                        Background="#302852"
+                        CornerRadius="15"
+                        Padding="18"
+                        Margin="4,0">
+                    <StackPanel>
+                        <TextBlock Text="02"
+                                   Foreground="#C7A7FF"
+                                   FontSize="13"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="MINHAS FONTES"
+                                   Foreground="White"
+                                   FontSize="17"
+                                   FontWeight="Bold"
+                                   Margin="0,12,0,5"/>
+                        <TextBlock Text="Adicione catálogos externos autorizados."
+                                   Foreground="#D0C4E8"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2"
+                        Background="#194A50"
+                        CornerRadius="15"
+                        Padding="18"
+                        Margin="7,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="03"
+                                   Foreground="#7FFFE0"
+                                   FontSize="13"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="DOWNLOADS"
+                                   Foreground="White"
+                                   FontSize="17"
+                                   FontWeight="Bold"
+                                   Margin="0,12,0,5"/>
+                        <TextBlock Text="Acompanhe seus downloads."
+                                   Foreground="#B5E5DB"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Background="#14243D"
+                    CornerRadius="16"
+                    Padding="22">
+                <StackPanel>
+                    <TextBlock Text="SUAS FONTES"
+                               Foreground="#4DD9FF"
+                               FontSize="13"
+                               FontWeight="Bold"/>
+                    <TextBlock Text="Nenhuma fonte adicionada ainda"
+                               Foreground="White"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Margin="0,8,0,5"/>
+                    <TextBlock Text="Aqui aparecerão os catálogos que você conectar ao XPLAY OS."
+                               Foreground="#AFC2DA"
+                               FontSize="14"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</Grid>
 
                 <ScrollViewer VerticalScrollBarVisibility="Hidden">
                     <StackPanel>
