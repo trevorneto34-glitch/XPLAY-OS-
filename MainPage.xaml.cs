@@ -37,9 +37,10 @@ namespace CloudPlayX
 
             try
             {
-                using (var stream = await file.OpenStreamForReadAsync())
-                {
-                    var resultado = PeHeaderReader.Read(stream);
+                using (var stream = await file.OpenReadAsync())
+using (var netStream = stream.AsStreamForRead())
+{
+    var resultado = PeHeaderReader.Read(netStream);
 
                     ResultadoText.Text =
                         "Arquivo: " + file.Name + "\n" +
