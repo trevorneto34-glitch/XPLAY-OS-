@@ -1,5 +1,6 @@
 
 using System;
+using System.IO;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using Windows.UI.Xaml;
@@ -27,24 +28,28 @@ namespace CloudPlayX
 
             picker.FileTypeFilter.Add(".exe");
 
-            StorageFile file = await picker.PickSingleFileAsync();
+            StorageFile file =
+                await picker.PickSingleFileAsync();
 
             if (file == null)
             {
-                ResultadoText.Text = "Nenhum arquivo selecionado.";
+                ResultadoText.Text =
+                    "Nenhum arquivo selecionado.";
                 return;
             }
 
             try
             {
                 using (var stream = await file.OpenReadAsync())
-using (var netStream = stream.AsStreamForRead())
-{
-    var resultado = PeHeaderReader.Read(netStream);
+                using (var netStream = stream.AsStreamForRead())
+                {
+                    var resultado =
+                        PeHeaderReader.Read(netStream);
 
                     ResultadoText.Text =
                         "Arquivo: " + file.Name + "\n" +
-                        "Arquitetura: " + resultado.Architecture + "\n" +
+                        "Arquitetura: " +
+                        resultado.Architecture + "\n" +
                         "Formato: " +
                         (resultado.Is64Bit ? "PE32+" : "PE32") + "\n" +
                         "É DLL: " + resultado.IsDll + "\n\n" +
