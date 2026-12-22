@@ -1,9 +1,9 @@
+using System;
 using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
 using Windows.UI.Xaml;
-using Windows.UI.Xaml.Controls;
 
-namespace CloudPlayX
+namespace XPLAY_OS
 {
     sealed partial class App : Application
     {
@@ -20,19 +20,31 @@ namespace CloudPlayX
             if (rootFrame == null)
             {
                 rootFrame = new Frame();
+                rootFrame.NavigationFailed += OnNavigationFailed;
                 Window.Current.Content = rootFrame;
             }
 
             if (rootFrame.Content == null)
             {
-                rootFrame.Navigate(typeof(MainPage));
+                rootFrame.Navigate(typeof(MainPage), e.Arguments);
             }
 
             Window.Current.Activate();
         }
 
-        private void OnSuspending(object sender, SuspendingEventArgs e)
+        private void OnNavigationFailed(
+            object sender,
+            Windows.UI.Xaml.Navigation.NavigationFailedEventArgs e)
         {
+            throw new Exception("Falha ao abrir a página: " + e.SourcePageType.FullName);
+        }
+
+        private void OnSuspending(
+            object sender,
+            SuspendingEventArgs e)
+        {
+            var deferral = e.SuspendingOperation.GetDeferral();
+            deferral.Complete();
         }
     }
 }
