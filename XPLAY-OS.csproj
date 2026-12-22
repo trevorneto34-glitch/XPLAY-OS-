@@ -13,17 +13,21 @@
     <RootNamespace>XPLAY_OS</RootNamespace>
     <AssemblyName>XPLAY-OS</AssemblyName>
     <DefaultLanguage>pt-BR</DefaultLanguage>
+
     <TargetPlatformIdentifier>UAP</TargetPlatformIdentifier>
     <TargetPlatformVersion>10.0.19041.0</TargetPlatformVersion>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+
     <MinimumVisualStudioVersion>14</MinimumVisualStudioVersion>
     <AppDesignerFolder>Properties</AppDesignerFolder>
+
     <AppxPackage>true</AppxPackage>
     <AppxBundle>Never</AppxBundle>
     <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
     <GenerateAppInstallerFile>false</GenerateAppInstallerFile>
     <PackageCertificateKeyFile></PackageCertificateKeyFile>
     <AppxAutoIncrementPackageRevision>false</AppxAutoIncrementPackageRevision>
+
     <UseDotNetNativeToolchain Condition="'$(Configuration)' == 'Release'">true</UseDotNetNativeToolchain>
   </PropertyGroup>
 
@@ -59,6 +63,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+
     <Page Include="MainPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -67,10 +72,17 @@
 
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest" />
-    <Content Include="Database\profiles.json" />
+
+    <Content Include="DATABASE\profiles.json" />
+
     <Content Include="Assets\StoreLogo.png" />
     <Content Include="Assets\Square150x150Logo.png" />
+    <Content Include="Assets\Square44x44Logo.png" />
     <Content Include="Assets\SplashScreen.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <RdXmlFile Include="Properties\Default.rd.xml" />
   </ItemGroup>
 
   <ItemGroup>
