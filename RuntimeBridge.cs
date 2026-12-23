@@ -26,6 +26,65 @@ namespace XPLAY_OS
         private static extern int ProbePeLoaderNative(
             IntPtr file, UIntPtr fileSize, out uint loaderError);
 
+        private static void WriteUInt16(byte[] image, int offset, ushort value)
+        {
+            byte[] bytes = BitConverter.GetBytes(value);
+            Buffer.BlockCopy(bytes, 0, image, offset, bytes.Length);
+        }
+
+        private static void WriteUInt32(byte[] image, int offset, uint value)
+        {
+            byte[] bytes = BitConverter.GetBytes(value);
+            Buffer.BlockCopy(bytes, 0, image, offset, bytes.Length);
+        }
+
+        private static void WriteUInt64(byte[] image, int offset, ulong value)
+        {
+            byte[] bytes = BitConverter.GetBytes(value);
+            Buffer.BlockCopy(bytes, 0, image, offset, bytes.Length);
+        }
+
+        // Minimal import-free PE32+ fixture: one aligned section, no entry
+        // point, imports or TLS callbacks. DYNAMIC_BASE permits relocation
+        // without absolute fixup entries. Guest code is never executed.
+        private static byte[] BuildMinimalPe64Fixture()
+        {
+            const int ntOffset = 0x80;
+            const int optionalOffset = ntOffset + 24;
+            const int sectionOffset = optionalOffset + 0xF0;
+            byte[] image = new byte[0x400];
+
+            WriteUInt16(image, 0x00, 0x5A4D);
+            WriteUInt32(image, 0x3C, ntOffset);
+            WriteUInt32(image, ntOffset, 0x00004550);
+
+            WriteUInt16(image, ntOffset + 4, 0x8664);
+            WriteUInt16(image, ntOffset + 6, 1);
+            WriteUInt16(image, ntOffset + 20, 0xF0);
+            WriteUInt16(image, ntOffset + 22, 0x0022);
+
+            WriteUInt16(image, optionalOffset, 0x020B);
+            WriteUInt32(image, optionalOffset + 16, 0);
+            WriteUInt64(image, optionalOffset + 24, 0x140000000UL);
+            WriteUInt32(image, optionalOffset + 32, 0x1000);
+            WriteUInt32(image, optionalOffset + 36, 0x200);
+            WriteUInt32(image, optionalOffset + 56, 0x2000);
+            WriteUInt32(image, optionalOffset + 60, 0x200);
+            WriteUInt16(image, optionalOffset + 68, 3);
+            WriteUInt16(image, optionalOffset + 70, 0x0040);
+            WriteUInt32(image, optionalOffset + 108, 16);
+
+            byte[] sectionName = Encoding.ASCII.GetBytes(".text");
+            Buffer.BlockCopy(sectionName, 0, image, sectionOffset, sectionName.Length);
+            WriteUInt32(image, sectionOffset + 8, 0x1000);
+            WriteUInt32(image, sectionOffset + 12, 0x1000);
+            WriteUInt32(image, sectionOffset + 16, 0x200);
+            WriteUInt32(image, sectionOffset + 20, 0x200);
+            WriteUInt32(image, sectionOffset + 36, 0x60000020);
+
+            return image;
+        }
+
         internal static string GetDiagnostic()
         {
             int abi = GetAbiVersionNative();
@@ -47,12 +106,32 @@ namespace XPLAY_OS
             int loaderProbe = ProbePeLoaderNative(
                 IntPtr.Zero, UIntPtr.Zero, out loaderError);
             string loaderStatus = loaderProbe == 1 && loaderError == ErrorInvalidParameter
-                ? "TRT PE loader export reachable; empty input rejected safely (no PE mapped)."
+                ? "TRT PE loader export reachable; empty input rejected safely."
                 : "TRT PE loader ABI probe unexpected result " + loaderProbe
                     + " (error=" + loaderError + ").";
 
+            byte[] fixture = BuildMinimalPe64Fixture();
+            IntPtr fixtureMemory = Marshal.AllocHGlobal(fixture.Length);
+            int fixtureProbe;
+            uint fixtureError;
+            try
+            {
+                Marshal.Copy(fixture, 0, fixtureMemory, fixture.Length);
+                fixtureProbe = ProbePeLoaderNative(
+                    fixtureMemory, new UIntPtr((uint)fixture.Length), out fixtureError);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(fixtureMemory);
+            }
+
+            string fixtureStatus = fixtureProbe == 0
+                ? "Synthetic PE64 fixture mapped, sealed and unmapped successfully (guest code not executed)."
+                : "Synthetic PE64 fixture failed at loader stage " + fixtureProbe
+                    + " (loader error=" + fixtureError + ").";
+
             return "Native bridge loaded. ABI=" + abi + "; " + info.ToString()
-                + "; " + backendStatus + "; " + loaderStatus;
+                + "; " + backendStatus + "; " + loaderStatus + "; " + fixtureStatus;
         }
     }
 }
