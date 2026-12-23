@@ -112,6 +112,51 @@ namespace
         OutputDebugStringA("\\n");
     }
 
+    // Resolve only package-graph or OS System32 modules. Never accept a caller
+    // supplied path: guest imports are DLL basenames, not filesystem paths.
+    bool trt_uwp_module_name(const char* module, wchar_t* wide, int capacity) noexcept
+    {
+        if (!module || !wide || capacity < 2) return false;
+        const size_t length = strnlen(module, 128);
+        if (length == 0 || length >= 128) return false;
+        for (size_t i = 0; i < length; ++i)
+        {
+            const unsigned char ch = static_cast<unsigned char>(module[i]);
+            if (ch < 0x21 || ch > 0x7e || ch == '/' || ch == '\\' || ch == ':')
+                return false;
+        }
+        return MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, module, -1,
+                                   wide, capacity) > 0;
+    }
+
+    HMODULE trt_uwp_get_system_module(const char* module, bool allow_load) noexcept
+    {
+        wchar_t wide[128]{};
+        if (!trt_uwp_module_name(module, wide, static_cast<int>(_countof(wide))))
+            return nullptr;
+
+        if (HMODULE existing = GetModuleHandleW(wide)) return existing;
+        if (!allow_load) return nullptr;
+
+        // Restrict the first lookup to the OS directory. If the DLL is instead
+        // a declared package dependency, let the package graph resolve it.
+        HMODULE loaded = LoadLibraryExW(wide, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+        if (!loaded) loaded = LoadPackagedLibrary(wide, 0);
+        return loaded;
+    }
+
+    void* trt_uwp_system_export(const char* module, const char* symbol) noexcept
+    {
+        if (!symbol || !symbol[0] || symbol[0] == '#') return nullptr;
+        HMODULE handle = trt_uwp_get_system_module(module, true);
+        return handle ? reinterpret_cast<void*>(GetProcAddress(handle, symbol)) : nullptr;
+    }
+
+    bool trt_uwp_system_module(const char* module, bool allow_load) noexcept
+    {
+        return trt_uwp_get_system_module(module, allow_load) != nullptr;
+    }
+
     const trt_backend g_trt_backend = {
         &trt_uwp_alloc,
         &trt_uwp_protect,
@@ -132,6 +177,11 @@ extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_ProbePeLoader(
         if (loader_error) *loader_error = ERROR_INVALID_PARAMETER;
         return 1;
     }
+
+    // Install the UWP-safe SYSTEM route before binding imports. The callback
+    // rejects paths and searches only System32 or the declared package graph.
+    trt_set_system_loader(&trt_uwp_system_export);
+    trt_set_system_module_loader(&trt_uwp_system_module);
 
     // Register Tiramisu's default SYSTEM/BUILTIN/STUB module routes before binding imports.
     trt_modules_register_defaults();
