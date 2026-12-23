@@ -212,7 +212,7 @@ if module_source != module_original:
 # SYSTEM loader callback by encoding ordinals as the documented "#<n>" form.
 module_path = Path("Tiramisu/src/trt/module_table.cpp")
 module_source = module_path.read_text(encoding="utf-8")
-module_start = "void* resolve_module_export(const char* module, const char* symbol,\\n                            u16 ordinal, bool allow_placeholder) {"
+module_start = "void* resolve_module_export(const char* module, const char* symbol,\n                            u16 ordinal, bool allow_placeholder) {"
 module_end = "void* resolve_through_table(void*, const char* module, const char* symbol, u16 ordinal) {"
 if module_start not in module_source or module_end not in module_source:
     raise SystemExit("Unexpected module_table.cpp: resolver function anchors not found")
@@ -228,7 +228,7 @@ ordinal_setup = """  char system_ordinal_name[16];
   }
 """
 if "const char* system_symbol = symbol;" not in resolver:
-    resolver = resolver.replace(module_start, module_start + "\\n" + ordinal_setup, 1)
+    resolver = resolver.replace(module_start, module_start + "\n" + ordinal_setup, 1)
 for old_call, new_call in [
     ("g_system_load(target, symbol)", "g_system_load(target, system_symbol)"),
     ("g_system_load(module, symbol)", "g_system_load(module, system_symbol)"),
@@ -239,5 +239,5 @@ for old_call, new_call in [
 module_source = module_source[:start] + resolver + module_source[end:]
 if "g_system_load(target, symbol)" in resolver or "g_system_load(module, symbol)" in resolver:
     raise SystemExit("SYSTEM resolver still drops ordinal symbol information")
-module_path.write_text(module_source, encoding="utf-8", newline="\\n")
+module_path.write_text(module_source, encoding="utf-8", newline="\n")
 print("Patched Tiramisu SYSTEM resolver to preserve import ordinals.")
