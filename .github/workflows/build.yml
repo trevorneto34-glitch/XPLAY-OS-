@@ -112,7 +112,15 @@ jobs:
             Get-ChildItem $toolset -Force | Select-Object Name, Length, FullName | Format-Table -AutoSize
           }
 
-          msbuild native/XPlayRuntime/XPlayRuntime.vcxproj /getProperty:VCTargetsPath,PlatformToolset,ApplicationType,ApplicationTypeRevision,Platform /p:Configuration=Release /p:Platform=x64
+          $cppBuildTargets = Join-Path $vctargets "Microsoft.CppBuild.targets"
+          Write-Host "---- Trecho do MSBuild que dispara MSB8020 ----"
+          Get-Content $cppBuildTargets | Select-Object -Skip 450 -First 25
+          Write-Host "---- Conteudo do Toolset.props UWP ----"
+          Get-Content (Join-Path $toolset "Toolset.props")
+          Write-Host "---- Conteudo do Toolset.targets UWP ----"
+          Get-Content (Join-Path $toolset "Toolset.targets")
+
+          msbuild native/XPlayRuntime/XPlayRuntime.vcxproj /getProperty:VCTargetsPath,PlatformToolset,ApplicationType,ApplicationTypeRevision,Platform,_RelativeApplicationTypeFolder,_RelativeApplicationTypeRevisionFolder,_PlatformToolsetLocation /p:Configuration=Release /p:Platform=x64
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Compilar XPLAY-OS e a DLL nativa UWP
