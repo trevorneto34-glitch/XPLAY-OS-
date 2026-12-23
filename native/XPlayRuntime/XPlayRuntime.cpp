@@ -1,9 +1,106 @@
 #include <windows.h>
 #include <cstdint>
+#include <cstddef>
 #include <cwchar>
+#include <limits>
 
-// Minimal in-process ABI probe. This is deliberately not the Tiramisu runtime
-// yet; it proves that the XPLAY OS UWP package can load a native engine module.
+// Minimal in-process ABI probe. The UWP memory callbacks below are a
+// preparatory backend adapter for Tiramisu's trt_backend contract. They are
+// not yet wired to trt_map_pe; that linkage is a separate integration step.
+namespace
+{
+    constexpr unsigned kTrtProtRead = 1u;
+    constexpr unsigned kTrtProtWrite = 2u;
+    constexpr unsigned kTrtProtExecute = 4u;
+
+    SIZE_T page_size() noexcept
+    {
+        SYSTEM_INFO info{};
+        GetSystemInfo(&info);
+        return static_cast<SIZE_T>(info.dwPageSize);
+    }
+
+    bool round_to_pages(std::size_t bytes, SIZE_T* rounded) noexcept
+    {
+        if (!rounded || bytes == 0) return false;
+        const SIZE_T page = page_size();
+        if (page == 0) return false;
+
+        const SIZE_T requested = static_cast<SIZE_T>(bytes);
+        if (requested > std::numeric_limits<SIZE_T>::max() - (page - 1))
+            return false;
+
+        *rounded = ((requested + page - 1) / page) * page;
+        return true;
+    }
+
+    // Mirrors the allocation callback shape used by trt_backend:
+    // alloc(bytes, preferred_base). Allocations are RW, never RWX.
+    void* trt_uwp_alloc(std::size_t bytes, std::uint64_t preferred_base) noexcept
+    {
+        SIZE_T rounded = 0;
+        if (!round_to_pages(bytes, &rounded)) return nullptr;
+
+        void* requested = preferred_base
+            ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(preferred_base))
+            : nullptr;
+
+        return VirtualAllocFromApp(
+            requested, rounded, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    }
+
+    // Translate TRT protection bits to AppContainer-safe page protections.
+    // Writable + executable is rejected rather than silently creating RWX.
+    int trt_uwp_protect(void* base, std::size_t bytes, unsigned prot) noexcept
+    {
+        if (!base || bytes == 0) return -1;
+
+        const SIZE_T page = page_size();
+        if (page == 0) return -1;
+        const auto address = reinterpret_cast<std::uintptr_t>(base);
+        if ((address % page) != 0 || (bytes % page) != 0) return -1;
+
+        const bool read = (prot & kTrtProtRead) != 0;
+        const bool write = (prot & kTrtProtWrite) != 0;
+        const bool execute = (prot & kTrtProtExecute) != 0;
+        if ((prot & ~(kTrtProtRead | kTrtProtWrite | kTrtProtExecute)) != 0)
+            return -1;
+        if (write && execute) return -1;
+
+        DWORD protection = PAGE_NOACCESS;
+        if (execute)
+            protection = read ? PAGE_EXECUTE_READ : PAGE_EXECUTE;
+        else if (write)
+            protection = PAGE_READWRITE;
+        else if (read)
+            protection = PAGE_READONLY;
+
+        DWORD old_protection = 0;
+        return VirtualProtectFromApp(
+            base, static_cast<SIZE_T>(bytes), protection, &old_protection) ? 0 : -1;
+    }
+
+    void trt_uwp_release(void* base, std::size_t /*bytes*/) noexcept
+    {
+        if (base && !VirtualFree(base, 0, MEM_RELEASE))
+        {
+            const DWORD error = GetLastError();
+            char message[128]{};
+            sprintf_s(message, "XPlayRuntime: VirtualFree failed (Win32=%lu)\\n",
+                      static_cast<unsigned long>(error));
+            OutputDebugStringA(message);
+        }
+    }
+
+    void trt_uwp_log(const char* line) noexcept
+    {
+        if (!line) return;
+        OutputDebugStringA("XPlayRuntime/Tiramisu: ");
+        OutputDebugStringA(line);
+        OutputDebugStringA("\\n");
+    }
+}
+
 extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_GetAbiVersion() noexcept
 {
     return 1;
@@ -12,7 +109,8 @@ extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_GetAbiVersion() noex
 extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_GetBuildInfo(
     wchar_t* buffer, int capacity) noexcept
 {
-    constexpr wchar_t info[] = L"XPLAY OS Native Runtime Bridge | ABI 1 | Tiramisu integration pending";
+    constexpr wchar_t info[] =
+        L"XPLAY OS Native Runtime Bridge | ABI 1 | UWP memory backend prototype | TRT loader linkage pending";
     if (!buffer || capacity <= 0) return -1;
     const size_t required = (sizeof(info) / sizeof(info[0]));
     if (static_cast<size_t>(capacity) < required) return static_cast<int>(required);
@@ -20,44 +118,52 @@ extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_GetBuildInfo(
     return static_cast<int>(required - 1);
 }
 
-// Exercise the same fundamental W^X transition required by the Tiramisu PE
-// loader: allocate writable memory, then make it executable/read-only.
-// The probe never executes the page and never creates an RWX mapping.
+// Exercise the same callback sequence required by the Tiramisu loader:
+// allocate RW -> write data -> protect RX -> release. The page is never
+// executed, and the backend explicitly rejects RWX protection requests.
 extern "C" __declspec(dllexport) int __stdcall
-XPlayRuntime_ProbeMemoryBackend(unsigned long* win32_error) noexcept
+XPlayRuntime_ProbeTiramisuBackend(unsigned long* win32_error) noexcept
 {
     if (win32_error) *win32_error = ERROR_SUCCESS;
 
-    SYSTEM_INFO system_info{};
-    GetSystemInfo(&system_info);
-    const SIZE_T page_size = system_info.dwPageSize;
-    if (page_size == 0) {
+    const SIZE_T page = page_size();
+    if (page == 0) {
         if (win32_error) *win32_error = ERROR_INVALID_DATA;
         return 1;
     }
 
-    void* page = VirtualAllocFromApp(
-        nullptr, page_size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-    if (!page) {
+    void* memory = trt_uwp_alloc(static_cast<std::size_t>(page), 0);
+    if (!memory) {
         if (win32_error) *win32_error = GetLastError();
         return 2;
     }
 
-    // Touch the page while it is writable, then transition directly to RX.
-    *static_cast<volatile unsigned char*>(page) = 0x58;
-    DWORD old_protection = 0;
-    if (!VirtualProtectFromApp(page, page_size, PAGE_EXECUTE_READ,
-                               &old_protection)) {
+    *static_cast<volatile unsigned char*>(memory) = 0x58;
+
+    if (trt_uwp_protect(memory, static_cast<std::size_t>(page),
+                        kTrtProtRead | kTrtProtExecute) != 0) {
         const DWORD error = GetLastError();
-        VirtualFree(page, 0, MEM_RELEASE);
+        trt_uwp_release(memory, static_cast<std::size_t>(page));
         if (win32_error) *win32_error = error;
         return 3;
     }
 
-    if (!VirtualFree(page, 0, MEM_RELEASE)) {
-        if (win32_error) *win32_error = GetLastError();
+    // The backend must refuse an RWX transition.
+    if (trt_uwp_protect(memory, static_cast<std::size_t>(page),
+                        kTrtProtRead | kTrtProtWrite | kTrtProtExecute) == 0) {
+        trt_uwp_release(memory, static_cast<std::size_t>(page));
+        if (win32_error) *win32_error = ERROR_INVALID_ACCESS;
         return 4;
     }
 
+    trt_uwp_log("memory callbacks passed RW -> RX; RWX rejected");
+    trt_uwp_release(memory, static_cast<std::size_t>(page));
     return 0;
+}
+
+// Preserve the original export name for ABI compatibility with older clients.
+extern "C" __declspec(dllexport) int __stdcall
+XPlayRuntime_ProbeMemoryBackend(unsigned long* win32_error) noexcept
+{
+    return XPlayRuntime_ProbeTiramisuBackend(win32_error);
 }
