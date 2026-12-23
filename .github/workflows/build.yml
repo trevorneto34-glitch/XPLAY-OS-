@@ -45,11 +45,16 @@ jobs:
           & $installer modify --installPath $vsPath --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --quiet --wait --norestart --nocache
           if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar as ferramentas C++ UWP v143 (codigo $LASTEXITCODE)." }
           Write-Host "Ferramentas C++ UWP v143 instaladas em: $vsPath"
-          $uwpToolset = Join-Path $vsPath "VC\Platforms\UWP\PlatformToolsets\v143"
+          # No VS 2022, os arquivos de plataforma do MSBuild ficam sob
+          # MSBuild\Microsoft\VC\v170\Platforms, nao em VC\Platforms.
+          $uwpToolset = Join-Path $vsPath "MSBuild\Microsoft\VC\v170\Platforms\UWP\PlatformToolsets\v143"
           if (!(Test-Path $uwpToolset)) {
-            Get-ChildItem (Join-Path $vsPath "VC\Platforms") -ErrorAction SilentlyContinue |
+            $platformRoot = Join-Path $vsPath "MSBuild\Microsoft\VC\v170\Platforms"
+            Write-Host "Pastas de plataforma encontradas:"
+            Get-ChildItem $platformRoot -Recurse -Directory -ErrorAction SilentlyContinue |
+              Where-Object { $_.Name -eq "v143" -or $_.Name -eq "UWP" } |
               Select-Object -ExpandProperty FullName | Write-Host
-            throw "O instalador terminou, mas o toolset UWP v143 nao apareceu em $uwpToolset."
+            throw "O toolset UWP v143 nao foi encontrado no caminho correto do MSBuild: $uwpToolset."
           }
           Write-Host "UWP v143 confirmado em: $uwpToolset"
 
