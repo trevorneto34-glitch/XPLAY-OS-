@@ -75,6 +75,55 @@ jobs:
             exit $LASTEXITCODE
           }
 
+      - name: Auditar presenca do motor Tiramisu no pacote
+        shell: pwsh
+        run: |
+          $msix = Get-ChildItem "AppPackages" -Filter "*.msix" -Recurse |
+            Select-Object -First 1
+
+          if (!$msix) {
+            throw "Pacote MSIX nao encontrado para auditoria."
+          }
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($msix.FullName)
+          try {
+            $engine = $archive.Entries |
+              Where-Object { $_.FullName -match '(^|/)tiramisu\.exe        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "AppPackages" |
+            Out-Null
+
+          $cert = Get-ChildItem "Cert:\\CurrentUser\\My\\$env:CERT_THUMBPRINT"
+
+          Export-Certificate `
+            -Cert $cert `
+            -FilePath "AppPackages\\CloudPlayX.cer" |
+            Out-Null
+
+      - name: Salvar instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: XPLAY-OS-Instalador
+          path: |
+            AppPackages/**
+            bin/x64/Release/**
+          if-no-files-found: error
+          retention-days: 14
+ }
+
+            if ($engine) {
+              Write-Host "TIRAMISU_PACKAGE_STATUS=FOUND"
+              Write-Host "Motor Tiramisu encontrado no MSIX."
+            } else {
+              Write-Warning "TIRAMISU_PACKAGE_STATUS=MISSING"
+              Write-Warning "O app foi compilado, mas o motor Tiramisu ainda nao foi incorporado ao MSIX."
+            }
+          }
+          finally {
+            $archive.Dispose()
+          }
+
       - name: Exportar certificado publico
         shell: pwsh
         run: |
