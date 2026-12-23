@@ -77,6 +77,13 @@
   <ItemGroup>
     <ClCompile Include="XPlayRuntime.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\pe_loader.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\module_table.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\images.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\apiset.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\dynamic_api.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\thunk.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\bridge_membudget.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\bridge_kernel32.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
