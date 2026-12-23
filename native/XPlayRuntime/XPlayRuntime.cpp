@@ -155,8 +155,9 @@ namespace
             unsigned long ordinal = 0;
             for (const char* p = symbol + 1; *p; ++p) {
                 if (*p < '0' || *p > '9') return nullptr;
-                ordinal = ordinal * 10ul + static_cast<unsigned long>(*p - '0');
-                if (ordinal > 0xfffful) return nullptr;
+                const unsigned long digit = static_cast<unsigned long>(*p - '0');
+                if (ordinal > (0xfffful - digit) / 10ul) return nullptr;
+                ordinal = ordinal * 10ul + digit;
             }
             if (ordinal == 0) return nullptr;
             const auto ordinal_name = reinterpret_cast<LPCSTR>(
