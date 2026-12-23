@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cwchar>
 #include <limits>
+#include "trt.h"
 
 // Minimal in-process ABI probe. The UWP memory callbacks below are a
 // preparatory backend adapter for Tiramisu's trt_backend contract. They are
@@ -92,6 +93,22 @@ namespace
         }
     }
 
+    int trt_uwp_register_unwind(void* image_base, const void* pdata, u32 count) noexcept
+    {
+        if (!image_base || !pdata || count == 0) return -1;
+        return RtlAddFunctionTable(
+            reinterpret_cast<PRUNTIME_FUNCTION>(const_cast<void*>(pdata)),
+            static_cast<DWORD>(count),
+            static_cast<DWORD64>(reinterpret_cast<std::uintptr_t>(image_base))) ? 0 : -1;
+    }
+
+    int trt_uwp_unregister_unwind(const void* pdata) noexcept
+    {
+        if (!pdata) return -1;
+        return RtlDeleteFunctionTable(
+            reinterpret_cast<PRUNTIME_FUNCTION>(const_cast<void*>(pdata))) ? 0 : -1;
+    }
+
     void trt_uwp_log(const char* line) noexcept
     {
         if (!line) return;
@@ -99,6 +116,17 @@ namespace
         OutputDebugStringA(line);
         OutputDebugStringA("\\n");
     }
+
+    // Exact public TRT contract. This object is now ABI-checked against
+    // Tiramisu's trt_backend declaration; loader linkage remains a later step.
+    const trt_backend g_trt_backend = {
+        &trt_uwp_alloc,
+        &trt_uwp_protect,
+        &trt_uwp_release,
+        &trt_uwp_log,
+        &trt_uwp_register_unwind,
+        &trt_uwp_unregister_unwind
+    };
 }
 
 extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_GetAbiVersion() noexcept
@@ -132,7 +160,7 @@ XPlayRuntime_ProbeTiramisuBackend(unsigned long* win32_error) noexcept
         return 1;
     }
 
-    void* memory = trt_uwp_alloc(static_cast<std::size_t>(page), 0);
+    if (!g_trt_backend.alloc || !g_trt_backend.protect || !g_trt_backend.release ||\n        !g_trt_backend.register_unwind || !g_trt_backend.unregister_unwind) {\n        if (win32_error) *win32_error = ERROR_INVALID_FUNCTION;\n        return 5;\n    }\n\n    void* memory = g_trt_backend.alloc(static_cast<std::size_t>(page), 0);
     if (!memory) {
         if (win32_error) *win32_error = GetLastError();
         return 2;
@@ -140,10 +168,10 @@ XPlayRuntime_ProbeTiramisuBackend(unsigned long* win32_error) noexcept
 
     *static_cast<volatile unsigned char*>(memory) = 0x58;
 
-    if (trt_uwp_protect(memory, static_cast<std::size_t>(page),
+    if (g_trt_backend.protect(memory, static_cast<std::size_t>(page),
                         kTrtProtRead | kTrtProtExecute) != 0) {
         const DWORD error = GetLastError();
-        trt_uwp_release(memory, static_cast<std::size_t>(page));
+        g_trt_backend.release(memory, static_cast<std::size_t>(page));
         if (win32_error) *win32_error = error;
         return 3;
     }
@@ -156,7 +184,7 @@ XPlayRuntime_ProbeTiramisuBackend(unsigned long* win32_error) noexcept
         return 4;
     }
 
-    trt_uwp_log("memory callbacks passed RW -> RX; RWX rejected");
+    g_trt_backend.log("TRT backend contract callbacks present; memory probe passed RW -> RX; RWX rejected");
     trt_uwp_release(memory, static_cast<std::size_t>(page));
     return 0;
 }
