@@ -58,7 +58,7 @@ jobs:
           "CERT_THUMBPRINT=$($cert.Thumbprint)" |
             Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Compilar XPLAY-OS
+      - name: Compilar XPLAY-OS e a DLL nativa UWP
         shell: pwsh
         run: |
           msbuild XPLAY-OS.csproj `
@@ -75,7 +75,7 @@ jobs:
             exit $LASTEXITCODE
           }
 
-      - name: Auditar presenca do motor Tiramisu no pacote
+      - name: Auditar DLL nativa dentro do MSIX
         shell: pwsh
         run: |
           $msix = Get-ChildItem "AppPackages" -Filter "*.msix" -Recurse |
@@ -88,15 +88,38 @@ jobs:
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $archive = [System.IO.Compression.ZipFile]::OpenRead($msix.FullName)
           try {
+            $native = $archive.Entries |
+              Where-Object { $_.FullName -match '(^|/)XPlayRuntime[.]dll$' }
+
+            if (!$native) {
+              throw "XPlayRuntime.dll nao foi incorporada ao MSIX."
+            }
+
+            Write-Host "XPLAY_NATIVE_DLL_STATUS=FOUND"
+            Write-Host "DLL nativa encontrada: $($native.FullName)"
+          }
+          finally {
+            $archive.Dispose()
+          }
+
+      - name: Auditar presenca do motor Tiramisu no pacote
+        shell: pwsh
+        run: |
+          $msix = Get-ChildItem "AppPackages" -Filter "*.msix" -Recurse |
+            Select-Object -First 1
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($msix.FullName)
+          try {
             $engine = $archive.Entries |
               Where-Object { $_.FullName -match '(^|/)tiramisu[.]exe$' }
 
             if ($engine) {
               Write-Host "TIRAMISU_PACKAGE_STATUS=FOUND"
-              Write-Host "Motor Tiramisu encontrado no MSIX."
+              Write-Host "Executavel host Tiramisu encontrado no MSIX; ainda nao e o formato final de integracao."
             } else {
-              Write-Warning "TIRAMISU_PACKAGE_STATUS=MISSING"
-              Write-Warning "O app foi compilado, mas o motor Tiramisu ainda nao foi incorporado ao MSIX."
+              Write-Host "TIRAMISU_PACKAGE_STATUS=NOT_SHIPPED_AS_SEPARATE_APP"
+              Write-Host "A integracao alvo e o runtime interno XPlayRuntime.dll, nao um segundo executavel."
             }
           }
           finally {
@@ -123,5 +146,6 @@ jobs:
           path: |
             AppPackages/**
             bin/x64/Release/**
+            native/XPlayRuntime/bin/x64/Release/**
           if-no-files-found: error
           retention-days: 14
