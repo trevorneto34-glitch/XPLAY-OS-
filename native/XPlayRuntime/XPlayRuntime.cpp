@@ -160,7 +160,11 @@ XPlayRuntime_ProbeTiramisuBackend(unsigned long* win32_error) noexcept
         return 1;
     }
 
-    if (!g_trt_backend.alloc || !g_trt_backend.protect || !g_trt_backend.release ||\n        !g_trt_backend.register_unwind || !g_trt_backend.unregister_unwind) {\n        if (win32_error) *win32_error = ERROR_INVALID_FUNCTION;\n        return 5;\n    }\n\n    void* memory = g_trt_backend.alloc(static_cast<std::size_t>(page), 0);
+    if (!g_trt_backend.alloc || !g_trt_backend.protect || !g_trt_backend.release ||
+        !g_trt_backend.register_unwind || !g_trt_backend.unregister_unwind) {
+        if (win32_error) *win32_error = ERROR_INVALID_FUNCTION;
+        return 5;
+    }\n\n    void* memory = g_trt_backend.alloc(static_cast<std::size_t>(page), 0);
     if (!memory) {
         if (win32_error) *win32_error = GetLastError();
         return 2;
@@ -177,9 +181,9 @@ XPlayRuntime_ProbeTiramisuBackend(unsigned long* win32_error) noexcept
     }
 
     // The backend must refuse an RWX transition.
-    if (trt_uwp_protect(memory, static_cast<std::size_t>(page),
+    if (g_trt_backend.protect(memory, static_cast<std::size_t>(page),
                         kTrtProtRead | kTrtProtWrite | kTrtProtExecute) == 0) {
-        trt_uwp_release(memory, static_cast<std::size_t>(page));
+        g_trt_backend.release(memory, static_cast<std::size_t>(page));
         if (win32_error) *win32_error = ERROR_INVALID_ACCESS;
         return 4;
     }
