@@ -44,6 +44,11 @@
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <AppContainerApplication>true</AppContainerApplication>
   </PropertyGroup>
+  <!-- Force the native bridge to remain a DLL, never a standalone app. -->
+  <PropertyGroup>
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <TargetExt>.dll</TargetExt>
+  </PropertyGroup>
   <PropertyGroup>
     <OutDir>$(ProjectDir)bin\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(ProjectDir)obj\$(Platform)\$(Configuration)\</IntDir>
