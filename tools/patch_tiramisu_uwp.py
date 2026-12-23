@@ -206,3 +206,38 @@ elif msvc_block not in module_source:
 if module_source != module_original:
     module_path.write_text(module_source, encoding="utf-8", newline="\n")
     print("Applied MSVC delayimp weak-symbol compatibility shim.")
+
+
+# Preserve PE import-by-ordinal information across Tiramisu's two-argument
+# SYSTEM loader callback by encoding ordinals as the documented "#<n>" form.
+module_path = Path("Tiramisu/src/trt/module_table.cpp")
+module_source = module_path.read_text(encoding="utf-8")
+module_start = "void* resolve_module_export(const char* module, const char* symbol,\\n                            u16 ordinal, bool allow_placeholder) {"
+module_end = "void* resolve_through_table(void*, const char* module, const char* symbol, u16 ordinal) {"
+if module_start not in module_source or module_end not in module_source:
+    raise SystemExit("Unexpected module_table.cpp: resolver function anchors not found")
+start = module_source.index(module_start)
+end = module_source.index(module_end, start)
+resolver = module_source[start:end]
+ordinal_setup = """  char system_ordinal_name[16];
+  const char* system_symbol = symbol;
+  if (!system_symbol && ordinal) {
+    snprintf(system_ordinal_name, sizeof(system_ordinal_name), "#%u",
+             (unsigned)ordinal);
+    system_symbol = system_ordinal_name;
+  }
+"""
+if "const char* system_symbol = symbol;" not in resolver:
+    resolver = resolver.replace(module_start, module_start + "\\n" + ordinal_setup, 1)
+for old_call, new_call in [
+    ("g_system_load(target, symbol)", "g_system_load(target, system_symbol)"),
+    ("g_system_load(module, symbol)", "g_system_load(module, system_symbol)"),
+    ("g_system_load(alias, symbol)", "g_system_load(alias, system_symbol)"),
+    ("g_system_load(alias2, symbol)", "g_system_load(alias2, system_symbol)"),
+]:
+    resolver = resolver.replace(old_call, new_call)
+module_source = module_source[:start] + resolver + module_source[end:]
+if "g_system_load(target, symbol)" in resolver or "g_system_load(module, symbol)" in resolver:
+    raise SystemExit("SYSTEM resolver still drops ordinal symbol information")
+module_path.write_text(module_source, encoding="utf-8", newline="\\n")
+print("Patched Tiramisu SYSTEM resolver to preserve import ordinals.")
