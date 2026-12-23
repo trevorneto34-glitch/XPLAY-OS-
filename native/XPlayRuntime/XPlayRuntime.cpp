@@ -129,6 +129,37 @@ namespace
     };
 }
 
+// Map/seal/unmap a caller-supplied PE image through the real Tiramisu loader.
+// This diagnostic never invokes the guest entry point or TLS callbacks.
+extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_ProbePeLoader(
+    const unsigned char* file, size_t file_size, unsigned long* loader_error) noexcept
+{
+    if (loader_error) *loader_error = 0;
+    if (!file || file_size == 0) {
+        if (loader_error) *loader_error = ERROR_INVALID_PARAMETER;
+        return 1;
+    }
+
+    trt_resolver resolver{};
+    trt_image* image = nullptr;
+    const int map_result = trt_map_pe(
+        &g_trt_backend, &resolver, reinterpret_cast<const u8*>(file), file_size, &image);
+    if (map_result != 0 || !image) {
+        if (loader_error) *loader_error = static_cast<unsigned long>(map_result);
+        return 2;
+    }
+
+    const int seal_result = trt_seal_image(&g_trt_backend, image);
+    if (seal_result != 0) {
+        if (loader_error) *loader_error = static_cast<unsigned long>(seal_result);
+        trt_unmap(&g_trt_backend, image);
+        return 3;
+    }
+
+    trt_unmap(&g_trt_backend, image);
+    return 0;
+}
+
 extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_GetAbiVersion() noexcept
 {
     return 1;
