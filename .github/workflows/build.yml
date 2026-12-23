@@ -30,6 +30,22 @@ jobs:
             throw "A revisao do Tiramisu nao corresponde a versao validada."
           }
 
+      - name: Instalar ferramentas C++ para UWP (v143)
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (!(Test-Path $vswhere)) { throw "vswhere.exe nao foi encontrado no runner Windows." }
+
+          $vsPath = & $vswhere -latest -products * -property installationPath
+          if (!$vsPath) { throw "Instalacao do Visual Studio nao encontrada." }
+
+          $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
+          if (!(Test-Path $installer)) { throw "vs_installer.exe nao foi encontrado." }
+
+          & $installer modify --installPath $vsPath --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC --quiet --wait --norestart --nocache
+          if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar as ferramentas C++ UWP v143 (codigo $LASTEXITCODE)." }
+          Write-Host "Ferramentas C++ UWP v143 instaladas em: $vsPath"
+
       - name: Preparar MSBuild
         uses: microsoft/setup-msbuild@v2
 
