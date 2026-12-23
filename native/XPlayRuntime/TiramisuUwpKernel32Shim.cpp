@@ -5,12 +5,12 @@
 #include <algorithm>
 #include "trt.h"
 
-u32 TRT_STDCALL trt_GetCurrentThreadId(void)
+extern "C" u32 TRT_STDCALL trt_GetCurrentThreadId(void)
 {
     return static_cast<u32>(::GetCurrentThreadId());
 }
 
-void trt_failed_gpa_record(const char* entry)
+extern "C" void trt_failed_gpa_record(const char* entry)
 {
     if (!entry || !*entry) return;
     ::OutputDebugStringA("XPLAY OS/Tiramisu unresolved import: ");
@@ -18,7 +18,7 @@ void trt_failed_gpa_record(const char* entry)
     ::OutputDebugStringA("\r\n");
 }
 
-void TRT_STDCALL trt_RaiseException(u32 code, u32 flags, u32 count, u64* args)
+extern "C" void TRT_STDCALL trt_RaiseException(u32 code, u32 flags, u32 count, u64* args)
 {
     ULONG_PTR parameters[EXCEPTION_MAXIMUM_PARAMETERS]{};
     const ULONG_PTR bounded = static_cast<ULONG_PTR>(
