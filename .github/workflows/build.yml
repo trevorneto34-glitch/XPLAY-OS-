@@ -40,7 +40,7 @@ jobs:
             -Type Custom `
             -Subject "CN=CloudPlayX" `
             -KeyUsage DigitalSignature `
-            -CertStoreLocation "Cert:\\CurrentUser\\My" `
+            -CertStoreLocation "Cert:\CurrentUser\My" `
             -TextExtension @(
               "2.5.29.37={text}1.3.6.1.5.5.7.3.3",
               "2.5.29.19={text}"
@@ -52,7 +52,7 @@ jobs:
 
           Export-PfxCertificate `
             -Cert $cert `
-            -FilePath "$env:RUNNER_TEMP\\CloudPlayX.pfx" `
+            -FilePath "$env:RUNNER_TEMP\CloudPlayX.pfx" `
             -Password $password
 
           "CERT_THUMBPRINT=$($cert.Thumbprint)" |
@@ -68,7 +68,7 @@ jobs:
             /p:AppxPackage=true `
             /p:AppxBundle=Never `
             /p:AppxPackageSigningEnabled=true `
-            "/p:PackageCertificateKeyFile=$env:RUNNER_TEMP\\CloudPlayX.pfx" `
+            "/p:PackageCertificateKeyFile=$env:RUNNER_TEMP\CloudPlayX.pfx" `
             /p:PackageCertificatePassword=CloudPlayX-Dev-2026
 
           if ($LASTEXITCODE -ne 0) {
@@ -89,28 +89,7 @@ jobs:
           $archive = [System.IO.Compression.ZipFile]::OpenRead($msix.FullName)
           try {
             $engine = $archive.Entries |
-              Where-Object { $_.FullName -match '(^|/)tiramisu\.exe        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path "AppPackages" |
-            Out-Null
-
-          $cert = Get-ChildItem "Cert:\\CurrentUser\\My\\$env:CERT_THUMBPRINT"
-
-          Export-Certificate `
-            -Cert $cert `
-            -FilePath "AppPackages\\CloudPlayX.cer" |
-            Out-Null
-
-      - name: Salvar instalador
-        uses: actions/upload-artifact@v4
-        with:
-          name: XPLAY-OS-Instalador
-          path: |
-            AppPackages/**
-            bin/x64/Release/**
-          if-no-files-found: error
-          retention-days: 14
- }
+              Where-Object { $_.FullName -match '(^|/)tiramisu[.]exe$' }
 
             if ($engine) {
               Write-Host "TIRAMISU_PACKAGE_STATUS=FOUND"
@@ -130,11 +109,11 @@ jobs:
           New-Item -ItemType Directory -Force -Path "AppPackages" |
             Out-Null
 
-          $cert = Get-ChildItem "Cert:\\CurrentUser\\My\\$env:CERT_THUMBPRINT"
+          $cert = Get-ChildItem "Cert:\CurrentUser\My\$env:CERT_THUMBPRINT"
 
           Export-Certificate `
             -Cert $cert `
-            -FilePath "AppPackages\\CloudPlayX.cer" |
+            -FilePath "AppPackages\CloudPlayX.cer" |
             Out-Null
 
       - name: Salvar instalador
