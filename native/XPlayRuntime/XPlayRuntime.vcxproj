@@ -90,7 +90,7 @@
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\dynamic_api.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\thunk.cpp" />
     <ClCompile Include="TiramisuUwpKernel32Shim.cpp" />
-    <ClCompile Include="XPlayLoaderDiagnosticShims.cpp" />
+    <ClCompile Include="$(ProjectDir)XPlayLoaderDiagnosticShims.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
