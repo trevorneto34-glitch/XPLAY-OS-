@@ -42,9 +42,16 @@ jobs:
           $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
           if (!(Test-Path $installer)) { throw "vs_installer.exe nao foi encontrado." }
 
-          & $installer modify --installPath $vsPath --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC --quiet --wait --norestart --nocache
+          & $installer modify --installPath $vsPath --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC.v143 --quiet --wait --norestart --nocache
           if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar as ferramentas C++ UWP v143 (codigo $LASTEXITCODE)." }
           Write-Host "Ferramentas C++ UWP v143 instaladas em: $vsPath"
+          $uwpToolset = Join-Path $vsPath "VC\Platforms\UWP\PlatformToolsets\v143"
+          if (!(Test-Path $uwpToolset)) {
+            Get-ChildItem (Join-Path $vsPath "VC\Platforms") -ErrorAction SilentlyContinue |
+              Select-Object -ExpandProperty FullName | Write-Host
+            throw "O instalador terminou, mas o toolset UWP v143 nao apareceu em $uwpToolset."
+          }
+          Write-Host "UWP v143 confirmado em: $uwpToolset"
 
       - name: Preparar MSBuild
         uses: microsoft/setup-msbuild@v2
