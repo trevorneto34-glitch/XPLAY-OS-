@@ -133,6 +133,9 @@ extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_ProbePeLoader(
         return 1;
     }
 
+    // Register Tiramisu's default SYSTEM/BUILTIN/STUB module routes before binding imports.
+    trt_modules_register_defaults();
+
     trt_resolver resolver{};
     trt_resolver_default(&resolver);
     if (!resolver.resolve) {
