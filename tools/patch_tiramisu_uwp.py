@@ -129,7 +129,7 @@ if vfs_lock_old in vfs_source:
 elif vfs_lock_new not in vfs_source:
     raise SystemExit("Unexpected vfs.cpp: VFS lock implementation changed")
 if vfs_source != vfs_original:
-    vfs_path.write_text(vfs_source, encoding="utf-8", newline="\\n")
+    vfs_path.write_text(vfs_source, encoding="utf-8", newline="\n")
     print("Applied MSVC Interlocked VFS lock shim.")
 
 # The PE32 runner is exported to the C++ runtime through a C ABI declaration.
@@ -145,7 +145,7 @@ if x86_old in x86_source:
 elif x86_new not in x86_source:
     raise SystemExit("Unexpected x86_image.cpp: cdecl runner definition not found")
 if x86_source != x86_path.read_text(encoding="utf-8"):
-    x86_path.write_text(x86_source, encoding="utf-8", newline="\\n")
+    x86_path.write_text(x86_source, encoding="utf-8", newline="\n")
     print("Applied C linkage to the x86 cdecl runner.")
 
 # MSVC does not implement GNU weak symbols. In the UWP build the PE loader
