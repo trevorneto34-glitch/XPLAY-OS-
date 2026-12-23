@@ -40,7 +40,7 @@ jobs:
           if (!(Test-Path $vswhere)) { throw "vswhere.exe nao foi encontrado em: $vswhere" }
           $vsPath = & $vswhere -latest -products * -property installationPath
 
-          $vsPath = & $vswhere -latest -products * -property installationPath
+          
           if (!$vsPath) { throw "Instalacao do Visual Studio nao encontrada." }
 
           $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
