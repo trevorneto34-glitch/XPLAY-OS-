@@ -51,7 +51,7 @@ namespace XPLAY_OS
             const int ntOffset = 0x80;
             const int optionalOffset = ntOffset + 24;
             const int sectionOffset = optionalOffset + 0xF0;
-            byte[] image = new byte[0x600];
+            byte[] image = new byte[0x800];
 
             WriteUInt16(image, 0x00, 0x5A4D);
             WriteUInt32(image, 0x3C, ntOffset);
@@ -74,20 +74,25 @@ namespace XPLAY_OS
             WriteUInt32(image, optionalOffset + 108, 16);
             // Import directory: one mscoree.dll descriptor plus null terminator.
             WriteUInt32(image, optionalOffset + 120, 0x1100);
-            WriteUInt32(image, optionalOffset + 124, 40);
+            WriteUInt32(image, optionalOffset + 124, 60);
 
             byte[] sectionName = Encoding.ASCII.GetBytes(".rdata");
             Buffer.BlockCopy(sectionName, 0, image, sectionOffset, sectionName.Length);
             WriteUInt32(image, sectionOffset + 8, 0x1000);
             WriteUInt32(image, sectionOffset + 12, 0x1000);
-            WriteUInt32(image, sectionOffset + 16, 0x400);
+            WriteUInt32(image, sectionOffset + 16, 0x600);
             WriteUInt32(image, sectionOffset + 20, 0x200);
             WriteUInt32(image, sectionOffset + 36, 0x40000040);
 
-            // IMAGE_IMPORT_DESCRIPTOR at RVA 0x1100 (file offset 0x300).
+            // Two IMAGE_IMPORT_DESCRIPTOR entries at RVA 0x1100 (file offset 0x300).
             WriteUInt32(image, 0x300, 0x1140); // OriginalFirstThunk
             WriteUInt32(image, 0x30C, 0x1180); // Name
             WriteUInt32(image, 0x310, 0x1160); // FirstThunk
+
+            // Second descriptor exercises a fail-visible STUB DLL route.
+            WriteUInt32(image, 0x314, 0x11A0); // OriginalFirstThunk
+            WriteUInt32(image, 0x320, 0x11E0); // Name
+            WriteUInt32(image, 0x324, 0x11C0); // FirstThunk
 
             // INT and IAT each contain one name thunk and a null terminator.
             WriteUInt64(image, 0x340, 0x1190);
@@ -97,6 +102,14 @@ namespace XPLAY_OS
             WriteUInt16(image, 0x390, 0); // Hint
             byte[] importName = Encoding.ASCII.GetBytes("_CorExeMain");
             Buffer.BlockCopy(importName, 0, image, 0x392, importName.Length);
+
+            WriteUInt64(image, 0x3A0, 0x11F0);
+            WriteUInt64(image, 0x3C0, 0x11F0);
+            byte[] stubModuleName = Encoding.ASCII.GetBytes("uiautomationcore.dll");
+            Buffer.BlockCopy(stubModuleName, 0, image, 0x3E0, stubModuleName.Length);
+            WriteUInt16(image, 0x3F0, 0); // Hint
+            byte[] stubImportName = Encoding.ASCII.GetBytes("UiaReturnRawElementProvider");
+            Buffer.BlockCopy(stubImportName, 0, image, 0x3F2, stubImportName.Length);
 
             return image;
         }
@@ -142,8 +155,8 @@ namespace XPLAY_OS
             }
 
             string fixtureStatus = fixtureProbe == 0
-                ? "Synthetic PE64 fixture mapped, mscoree!_CorExeMain import resolved, sealed and unmapped (guest code not executed)."
-                : "Synthetic PE64 import fixture failed at loader stage " + fixtureProbe
+                ? "Synthetic PE64 fixture mapped with mscoree builtin + UIAutomation STUB imports bound, sealed and unmapped (guest code not executed)."
+                : "Synthetic PE64 multi-DLL import fixture failed at loader stage " + fixtureProbe
                     + " (loader error=" + fixtureError + ").";
 
             return "Native bridge loaded. ABI=" + abi + "; " + info.ToString()
