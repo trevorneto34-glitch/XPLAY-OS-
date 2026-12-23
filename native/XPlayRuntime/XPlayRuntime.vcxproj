@@ -83,7 +83,7 @@
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\dynamic_api.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\thunk.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\bridge_membudget.cpp" />
-    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\bridge_kernel32.cpp" />
+    <ClCompile Include="TiramisuUwpKernel32Shim.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
