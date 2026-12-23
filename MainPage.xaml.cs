@@ -23,6 +23,89 @@ namespace XPLAY_OS
         public MainPage()
         {
             this.InitializeComponent();
+            Loaded += MainPage_Loaded;
+        }
+
+        private async void MainPage_Loaded(object sender, RoutedEventArgs e)
+        {
+            await RefreshGameLibraryAsync();
+        }
+
+        private async void AddGame_Click(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            if (button != null) button.IsEnabled = false;
+
+            GamesStatusText.Text = "Selecione um executável .EXE...";
+            try
+            {
+                GameEntry imported = await GameLibraryService.ImportExecutableAsync();
+                if (imported == null)
+                {
+                    GamesStatusText.Text = "Importação cancelada.";
+                    return;
+                }
+
+                GamesStatusText.Text = "Jogo adicionado à biblioteca: " + imported.Name;
+                await RefreshGameLibraryAsync();
+            }
+            catch (Exception ex)
+            {
+                GamesStatusText.Text = "Não foi possível importar o jogo: " + ex.Message;
+            }
+            finally
+            {
+                if (button != null) button.IsEnabled = true;
+            }
+        }
+
+        private async System.Threading.Tasks.Task RefreshGameLibraryAsync()
+        {
+            var games = await GameLibraryService.GetGamesAsync();
+            GamesListPanel.Children.Clear();
+
+            if (games.Count == 0)
+            {
+                GamesListPanel.Children.Add(new TextBlock
+                {
+                    Text = "Nenhum executável adicionado ainda.",
+                    Foreground = new SolidColorBrush(Color.FromArgb(255, 145, 161, 186)),
+                    FontSize = 13,
+                    Margin = new Thickness(0, 4, 0, 4)
+                });
+                return;
+            }
+
+            foreach (GameEntry game in games)
+            {
+                Border card = new Border
+                {
+                    Background = new SolidColorBrush(Color.FromArgb(255, 20, 34, 54)),
+                    BorderBrush = new SolidColorBrush(Color.FromArgb(255, 42, 65, 91)),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(10),
+                    Padding = new Thickness(12)
+                };
+
+                StackPanel details = new StackPanel();
+                details.Children.Add(new TextBlock
+                {
+                    Text = game.Name,
+                    Foreground = new SolidColorBrush(Colors.White),
+                    FontSize = 16,
+                    FontWeight = FontWeights.SemiBold,
+                    TextWrapping = TextWrapping.Wrap
+                });
+                details.Children.Add(new TextBlock
+                {
+                    Text = "Importado • aguardando integração de execução",
+                    Foreground = new SolidColorBrush(Color.FromArgb(255, 110, 205, 235)),
+                    FontSize = 12,
+                    Margin = new Thickness(0, 4, 0, 0)
+                });
+                card.Child = details;
+                GamesListPanel.Children.Add(card);
+            }
         }
 
         private void ShowPanel(string page)
