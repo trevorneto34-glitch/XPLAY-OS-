@@ -90,6 +90,27 @@ jobs:
           "CERT_THUMBPRINT=$($cert.Thumbprint)" |
             Out-File -FilePath $env:GITHUB_ENV -Append
 
+      - name: Diagnosticar toolset UWP resolvido pelo MSBuild
+        shell: pwsh
+        run: |
+          $vswhere = "\${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -property installationPath
+          $vctargets = Join-Path $vsPath "MSBuild\Microsoft\VC\v170"
+          $toolset = Join-Path $vctargets "Application Type\Windows Store\10.0\Platforms\x64\PlatformToolsets\v143"
+
+          Write-Host "VCTargetsPath esperado: $vctargets"
+          Write-Host "Toolset UWP esperado: $toolset"
+          foreach ($file in @("Toolset.props", "Toolset.targets")) {
+            $candidate = Join-Path $toolset $file
+            Write-Host "$file presente: $(Test-Path $candidate)"
+          }
+          if (Test-Path $toolset) {
+            Get-ChildItem $toolset -Force | Select-Object Name, Length, FullName | Format-Table -AutoSize
+          }
+
+          msbuild native/XPlayRuntime/XPlayRuntime.vcxproj /getProperty:VCTargetsPath,PlatformToolset,ApplicationType,ApplicationTypeRevision,Platform /p:Configuration=Release /p:Platform=x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Compilar XPLAY-OS e a DLL nativa UWP
         shell: pwsh
         run: |
