@@ -136,10 +136,9 @@ namespace
                                  static_cast<int>(sizeof(wide) / sizeof(wide[0]))))
             return nullptr;
 
-        // Use only app-partition module lookup and package-graph loading.
-        if (HMODULE existing = GetModuleHandleFromApp(wide)) return existing;
+        // UWP can load modules only from the process package dependency graph.
+        // LoadPackagedLibrary also returns an already-loaded packaged module.
         if (!allow_load) return nullptr;
-
         return LoadPackagedLibrary(wide, 0);
     }
 
@@ -147,7 +146,7 @@ namespace
     {
         if (!symbol || !symbol[0] || symbol[0] == '#') return nullptr;
         HMODULE handle = trt_uwp_get_system_module(module, true);
-        return handle ? reinterpret_cast<void*>(GetProcAddressFromApp(handle, symbol)) : nullptr;
+        return handle ? reinterpret_cast<void*>(GetProcAddress(handle, symbol)) : nullptr;
     }
 
     bool trt_uwp_system_module(const char* module, bool allow_load) noexcept
