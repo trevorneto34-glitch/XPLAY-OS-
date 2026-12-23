@@ -33,7 +33,7 @@ jobs:
           test -d Tiramisu/src/trt
           actual="$(git -C Tiramisu rev-parse HEAD)"
           echo "Tiramisu revision: $actual"
-          test "$actual" = "6795ac4c6f7baad1d9455dadd1f61b7b38fe8ff9"
+          test "$actual" = "a02aadf887aca91cf027fe745935daa2d0aa2d7a"
 
       - name: Install Linux test dependencies
         run: |
