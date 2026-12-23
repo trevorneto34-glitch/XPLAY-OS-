@@ -115,8 +115,8 @@ msvc_block = """extern "C" {
 void* TRT_STDCALL trt_delay_load_helper2(const void*, void**);
 int TRT_STDCALL trt_f_unload_delay_loaded_dll2(const char*);
 int TRT_STDCALL trt_hr_load_all_imports_for_dll(const char*);
-void* trt_pfn_dli_notify_hook2 = nullptr;
-void* trt_pfn_dli_failure_hook2 = nullptr;
+extern void* trt_pfn_dli_notify_hook2;
+extern void* trt_pfn_dli_failure_hook2;
 }"""
 if weak_block in module_source:
     module_source = module_source.replace(
