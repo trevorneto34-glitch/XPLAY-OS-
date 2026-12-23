@@ -15,9 +15,9 @@ namespace XPLAY_OS
             CharSet = CharSet.Unicode)]
         private static extern int GetBuildInfoNative(StringBuilder buffer, int capacity);
 
-        [DllImport("XPlayRuntime.dll", EntryPoint = "XPlayRuntime_ProbeMemoryBackend",
+        [DllImport("XPlayRuntime.dll", EntryPoint = "XPlayRuntime_ProbeTiramisuBackend",
             ExactSpelling = true, CallingConvention = CallingConvention.StdCall)]
-        private static extern int ProbeMemoryBackendNative(out uint win32Error);
+        private static extern int ProbeTiramisuBackendNative(out uint win32Error);
 
         internal static string GetDiagnostic()
         {
@@ -28,14 +28,14 @@ namespace XPLAY_OS
                 throw new InvalidOperationException("Native runtime bridge returned an invalid diagnostic result.");
 
             uint win32Error;
-            int memoryProbe = ProbeMemoryBackendNative(out win32Error);
-            string memoryStatus = memoryProbe == 0
-                ? "UWP memory backend W^X probe passed (RW -> RX; no execution)."
-                : "UWP memory backend W^X probe failed at stage " + memoryProbe
+            int backendProbe = ProbeTiramisuBackendNative(out win32Error);
+            string backendStatus = backendProbe == 0
+                ? "UWP Tiramisu-style memory callbacks passed (RW -> RX; RWX rejected; no guest execution)."
+                : "UWP memory backend probe failed at stage " + backendProbe
                     + " (Win32=" + win32Error + ").";
 
             return "Native bridge loaded. ABI=" + abi + "; " + info.ToString()
-                + "; " + memoryStatus;
+                + "; " + backendStatus;
         }
     }
 }
