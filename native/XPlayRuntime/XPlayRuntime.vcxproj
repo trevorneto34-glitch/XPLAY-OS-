@@ -67,6 +67,8 @@
     <Link>
       <!-- Explicitly request a DLL from LINK; TargetExt alone only changes the filename. -->
       <AdditionalOptions>/DLL %(AdditionalOptions)</AdditionalOptions>
+      <!-- FromApp memory APIs are provided by the UWP umbrella import library. -->
+      <AdditionalDependencies>WindowsApp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <SubSystem>Windows</SubSystem>
       <GenerateWindowsMetadata>false</GenerateWindowsMetadata>
     </Link>
