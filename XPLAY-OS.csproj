@@ -55,6 +55,7 @@
     <Compile Include="MainPage.xaml.cs">
       <DependentUpon>MainPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="RuntimeBridge.cs" />
     <Compile Include="XPLAY.Runtime\PE\PeHeaderReader.cs" />
   </ItemGroup>
 
@@ -72,13 +73,15 @@
 
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest" />
-
     <Content Include="DATABASE\profiles.json" />
-
     <Content Include="Assets\StoreLogo.png" />
     <Content Include="Assets\Square150x150Logo.png" />
     <Content Include="Assets\Square44x44Logo.png" />
     <Content Include="Assets\SplashScreen.png" />
+    <Content Include="native\XPlayRuntime\bin\x64\$(Configuration)\XPlayRuntime.dll">
+      <Link>XPlayRuntime.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
@@ -90,6 +93,14 @@
       <Version>6.2.14</Version>
     </PackageReference>
   </ItemGroup>
+
+  <Target Name="BuildXPlayNativeRuntime" BeforeTargets="PrepareForBuild">
+    <MSBuild Projects="$(MSBuildProjectDirectory)\native\XPlayRuntime\XPlayRuntime.vcxproj"
+             Targets="Build"
+             Properties="Configuration=$(Configuration);Platform=x64;WindowsTargetPlatformVersion=$(TargetPlatformVersion)" />
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\native\XPlayRuntime\bin\x64\$(Configuration)\XPlayRuntime.dll')"
+           Text="XPlayRuntime.dll was not produced by the native UWP project." />
+  </Target>
 
   <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets"
           Condition="Exists('$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets')" />
