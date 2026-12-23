@@ -164,7 +164,9 @@ XPlayRuntime_ProbeTiramisuBackend(unsigned long* win32_error) noexcept
         !g_trt_backend.register_unwind || !g_trt_backend.unregister_unwind) {
         if (win32_error) *win32_error = ERROR_INVALID_FUNCTION;
         return 5;
-    }\n\n    void* memory = g_trt_backend.alloc(static_cast<std::size_t>(page), 0);
+    }
+
+    void* memory = g_trt_backend.alloc(static_cast<std::size_t>(page), 0);
     if (!memory) {
         if (win32_error) *win32_error = GetLastError();
         return 2;
