@@ -134,6 +134,26 @@ if vfs_source != vfs_original:
     vfs_path.write_text(vfs_source, encoding="utf-8", newline="\n")
     print("Applied MSVC Interlocked VFS lock shim.")
 
+# Replace the GCC-only popcount builtin in the portable x86-32 interpreter.
+# The nibble lookup computes odd parity without compiler-specific intrinsics.
+x86_32_path = Path("Tiramisu/src/trt/x86_32.cpp")
+if not x86_32_path.is_file():
+    raise SystemExit(f"Missing Tiramisu x86 interpreter source: {x86_32_path}")
+x86_32_source = x86_32_path.read_text(encoding="utf-8")
+popcount_old = "bool parity_even(u32 v) { return (__builtin_popcount(v & 0xffu) & 1) == 0; }"
+popcount_new = """bool parity_even(u32 v) {
+  v ^= v >> 4;
+  v &= 0x0fu;
+  return ((0x6996u >> v) & 1u) == 0;
+}"""
+if popcount_old in x86_32_source:
+    x86_32_source = x86_32_source.replace(popcount_old, popcount_new, 1)
+elif popcount_new not in x86_32_source:
+    raise SystemExit("Unexpected x86_32.cpp: parity implementation changed")
+if x86_32_source != x86_32_path.read_text(encoding="utf-8"):
+    x86_32_path.write_text(x86_32_source, encoding="utf-8", newline="\n")
+    print("Replaced GCC popcount with portable parity lookup.")
+
 # The PE32 runner is exported to the C++ runtime through a C ABI declaration.
 # MSVC otherwise decorates this definition with C++ linkage.
 x86_path = Path("Tiramisu/src/trt/x86_image.cpp")
