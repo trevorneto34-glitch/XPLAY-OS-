@@ -65,6 +65,8 @@
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
     </ClCompile>
     <Link>
+      <!-- Explicitly request a DLL from LINK; TargetExt alone only changes the filename. -->
+      <AdditionalOptions>/DLL %(AdditionalOptions)</AdditionalOptions>
       <SubSystem>Windows</SubSystem>
       <GenerateWindowsMetadata>false</GenerateWindowsMetadata>
     </Link>
