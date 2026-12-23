@@ -26,7 +26,7 @@ jobs:
 
           $runtimeCommit = git -C Tiramisu rev-parse HEAD
           Write-Host "Tiramisu commit: $runtimeCommit"
-          if ($runtimeCommit -ne "6795ac4c6f7baad1d9455dadd1f61b7b38fe8ff9") {
+          if ($runtimeCommit -ne "a02aadf887aca91cf027fe745935daa2d0aa2d7a") {
             throw "A revisao do Tiramisu nao corresponde a versao validada."
           }
 
