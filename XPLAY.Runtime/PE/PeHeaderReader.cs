@@ -45,6 +45,11 @@ namespace XPLAY_OS.Runtime.PE
                 offset <= data.Length && length <= data.Length - offset;
         }
 
+        private static bool IsPowerOfTwo(uint value)
+        {
+            return value != 0 && (value & (value - 1)) == 0;
+        }
+
         public static PeImageInfo Analyze(byte[] data)
         {
             PeImageInfo info = new PeImageInfo();
@@ -138,9 +143,21 @@ namespace XPLAY_OS.Runtime.PE
             uint sizeOfImage = ReadUInt32(data, optional + 56);
             uint sizeOfHeaders = ReadUInt32(data, optional + 60);
 
+            bool validAlignment = IsPowerOfTwo(sectionAlignment) &&
+                IsPowerOfTwo(fileAlignment) &&
+                sectionAlignment >= fileAlignment;
+
+            // PE images using sub-page alignment must use the same value for
+            // file and section alignment. Standard images use 512..65536 bytes.
+            if (sectionAlignment < 4096)
+                validAlignment = validAlignment && sectionAlignment == fileAlignment;
+            else
+                validAlignment = validAlignment &&
+                    fileAlignment >= 512 && fileAlignment <= 65536;
+
             if (sizeOfImage == 0 || sizeOfHeaders == 0 ||
                 sizeOfHeaders > data.Length || sizeOfHeaders > sizeOfImage ||
-                sectionAlignment == 0 || fileAlignment == 0)
+                !validAlignment || sizeOfHeaders % fileAlignment != 0)
             {
                 info.Error = "Alinhamento ou tamanhos de imagem inválidos.";
                 return info;
@@ -170,14 +187,18 @@ namespace XPLAY_OS.Runtime.PE
                 uint rawPointer = ReadUInt32(data, section + 20);
                 uint mappedSize = Math.Max(virtualSize, rawSize);
 
-                if (rawSize != 0 && !HasRange(data, rawPointer, rawSize))
+                if (rawSize != 0 &&
+                    (rawPointer < sizeOfHeaders ||
+                     rawPointer % fileAlignment != 0 ||
+                     !HasRange(data, rawPointer, rawSize)))
                 {
-                    info.Error = "Dados brutos de uma seção ultrapassam o arquivo.";
+                    info.Error = "Dados brutos de uma seção são inválidos ou ultrapassam o arquivo.";
                     return info;
                 }
 
                 if (mappedSize != 0 &&
-                    ((ulong)virtualAddress + mappedSize > sizeOfImage ||
+                    (virtualAddress % sectionAlignment != 0 ||
+                     (ulong)virtualAddress + mappedSize > sizeOfImage ||
                      virtualAddress < sizeOfHeaders))
                 {
                     info.Error = "Uma seção ultrapassa SizeOfImage ou invade os headers.";
