@@ -27,7 +27,7 @@ namespace
         if (page == 0) return false;
 
         const SIZE_T requested = static_cast<SIZE_T>(bytes);
-        if (requested > std::numeric_limits<SIZE_T>::max() - (page - 1))
+        if (requested > (std::numeric_limits<SIZE_T>::max)() - (page - 1))
             return false;
 
         *rounded = ((requested + page - 1) / page) * page;
