@@ -132,24 +132,22 @@ namespace
     HMODULE trt_uwp_get_system_module(const char* module, bool allow_load) noexcept
     {
         wchar_t wide[128]{};
-        if (!trt_uwp_module_name(module, wide, static_cast<int>(_countof(wide))))
+        if (!trt_uwp_module_name(module, wide,
+                                 static_cast<int>(sizeof(wide) / sizeof(wide[0]))))
             return nullptr;
 
-        if (HMODULE existing = GetModuleHandleW(wide)) return existing;
+        // Use only app-partition module lookup and package-graph loading.
+        if (HMODULE existing = GetModuleHandleFromApp(wide)) return existing;
         if (!allow_load) return nullptr;
 
-        // Restrict the first lookup to the OS directory. If the DLL is instead
-        // a declared package dependency, let the package graph resolve it.
-        HMODULE loaded = LoadLibraryExW(wide, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
-        if (!loaded) loaded = LoadPackagedLibrary(wide, 0);
-        return loaded;
+        return LoadPackagedLibrary(wide, 0);
     }
 
     void* trt_uwp_system_export(const char* module, const char* symbol) noexcept
     {
         if (!symbol || !symbol[0] || symbol[0] == '#') return nullptr;
         HMODULE handle = trt_uwp_get_system_module(module, true);
-        return handle ? reinterpret_cast<void*>(GetProcAddress(handle, symbol)) : nullptr;
+        return handle ? reinterpret_cast<void*>(GetProcAddressFromApp(handle, symbol)) : nullptr;
     }
 
     bool trt_uwp_system_module(const char* module, bool allow_load) noexcept
