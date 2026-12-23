@@ -33,8 +33,10 @@ jobs:
       - name: Instalar ferramentas C++ para UWP (v143)
         shell: pwsh
         run: |
-          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          if (!(Test-Path $vswhere)) { throw "vswhere.exe nao foi encontrado no runner Windows." }
+          $programFilesX86 = [Environment]::GetFolderPath('ProgramFilesX86')
+          $vswhere = Join-Path $programFilesX86 "Microsoft Visual Studio\Installer\vswhere.exe"
+          if (!(Test-Path $vswhere)) { throw "vswhere.exe nao foi encontrado em: $vswhere" }
+          $vsPath = & $vswhere -latest -products * -property installationPath
 
           $vsPath = & $vswhere -latest -products * -property installationPath
           if (!$vsPath) { throw "Instalacao do Visual Studio nao encontrada." }
