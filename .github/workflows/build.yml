@@ -95,7 +95,9 @@ jobs:
       - name: Diagnosticar toolset UWP resolvido pelo MSBuild
         shell: pwsh
         run: |
-          $vswhere = "\${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $programFilesX86 = [Environment]::GetFolderPath('ProgramFilesX86')
+          $vswhere = Join-Path $programFilesX86 "Microsoft Visual Studio\Installer\vswhere.exe"
+          if (!(Test-Path $vswhere)) { throw "vswhere.exe nao foi encontrado em: $vswhere" }
           $vsPath = & $vswhere -latest -products * -property installationPath
           $vctargets = Join-Path $vsPath "MSBuild\Microsoft\VC\v170"
           $toolset = Join-Path $vctargets "Application Type\Windows Store\10.0\Platforms\x64\PlatformToolsets\v143"
