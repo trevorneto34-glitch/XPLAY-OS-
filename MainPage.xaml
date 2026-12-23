@@ -351,35 +351,47 @@
                                 CornerRadius="16"
                                 BorderBrush="#263D59"
                                 BorderThickness="1"
-                                Padding="26">
+                                Padding="22">
 
                             <StackPanel>
-
                                 <TextBlock Text="XPLAY GAME COLLECTION"
                                            Foreground="#4DD9FF"
                                            FontSize="12"
                                            FontWeight="Bold"/>
 
-                                <TextBlock Text="Sua biblioteca está pronta para receber jogos."
+                                <TextBlock Text="Sua biblioteca começa aqui."
                                            Foreground="White"
                                            FontSize="22"
                                            FontWeight="Bold"
                                            TextWrapping="Wrap"
                                            Margin="0,12,0,8"/>
 
-                                <TextBlock Text="Os jogos adicionados e compatíveis aparecerão nesta área."
+                                <TextBlock Text="Adicione executáveis .EXE pelo seletor do Xbox. Os arquivos serão copiados para o armazenamento privado do XPLAY OS."
                                            Foreground="#A9B9CF"
-                                           FontSize="15"
-                                           TextWrapping="Wrap"/>
+                                           FontSize="14"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,16"/>
 
-                                <Button Content="ABRIR GAME SOURCES"
+                                <Button Content="ADICIONAR JOGO (.EXE)"
                                         Style="{StaticResource PrimaryButton}"
                                         HorizontalAlignment="Left"
-                                        Margin="0,20,0,0"
+                                        Click="AddGame_Click"/>
+
+                                <TextBlock x:Name="GamesStatusText"
+                                           Text="Pronto para adicionar jogos."
+                                           Foreground="#91A1BA"
+                                           FontSize="13"
+                                           TextWrapping="Wrap"
+                                           Margin="0,14,0,10"/>
+
+                                <StackPanel x:Name="GamesListPanel" Spacing="8"/>
+
+                                <Button Content="ABRIR GAME SOURCES"
+                                        Style="{StaticResource ActionButton}"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,18,0,0"
                                         Click="GameSources_Click"/>
-
                             </StackPanel>
-
                         </Border>
 
                     </StackPanel>
