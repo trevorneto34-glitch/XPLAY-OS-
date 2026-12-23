@@ -35,6 +35,9 @@ jobs:
           echo "Tiramisu revision: $actual"
           test "$actual" = "a02aadf887aca91cf027fe745935daa2d0aa2d7a"
 
+      - name: Apply shared Tiramisu compatibility shims
+        run: python3 tools/patch_tiramisu_uwp.py
+
       - name: Install Linux test dependencies
         run: |
           sudo apt-get update
