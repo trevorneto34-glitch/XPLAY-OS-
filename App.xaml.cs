@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
 using Windows.UI.Xaml;
@@ -16,6 +17,16 @@ namespace XPLAY_OS
 
         protected override void OnLaunched(LaunchActivatedEventArgs e)
         {
+            // Diagnostic-only native bridge probe. It does not change the XPLAY OS UI.
+            try
+            {
+                Debug.WriteLine(RuntimeBridge.GetDiagnostic());
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("XPLAY OS native runtime bridge unavailable: " + ex.Message);
+            }
+
             Frame rootFrame = Window.Current.Content as Frame;
 
             if (rootFrame == null)
