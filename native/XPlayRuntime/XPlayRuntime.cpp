@@ -5,9 +5,8 @@
 #include <limits>
 #include "trt.h"
 
-// Minimal in-process ABI probe. The UWP memory callbacks below are a
-// preparatory backend adapter for Tiramisu's trt_backend contract. They are
-// not yet wired to trt_map_pe; that linkage is a separate integration step.
+// UWP memory backend for the in-process Tiramisu PE loader.
+// It is diagnostic-only: mapped guest images are never started.
 namespace
 {
     constexpr unsigned kTrtProtRead = 1u;
@@ -35,8 +34,6 @@ namespace
         return true;
     }
 
-    // Mirrors the allocation callback shape used by trt_backend:
-    // alloc(bytes, preferred_base). Allocations are RW, never RWX.
     void* trt_uwp_alloc(std::size_t bytes, std::uint64_t preferred_base) noexcept
     {
         SIZE_T rounded = 0;
@@ -50,8 +47,6 @@ namespace
             requested, rounded, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     }
 
-    // Translate TRT protection bits to AppContainer-safe page protections.
-    // Writable + executable is rejected rather than silently creating RWX.
     int trt_uwp_protect(void* base, std::size_t bytes, unsigned prot) noexcept
     {
         if (!base || bytes == 0) return -1;
@@ -117,8 +112,6 @@ namespace
         OutputDebugStringA("\\n");
     }
 
-    // Exact public TRT contract. This object is now ABI-checked against
-    // Tiramisu's trt_backend declaration; loader linkage remains a later step.
     const trt_backend g_trt_backend = {
         &trt_uwp_alloc,
         &trt_uwp_protect,
@@ -129,7 +122,7 @@ namespace
     };
 }
 
-// Map/seal/unmap a caller-supplied PE image through the real Tiramisu loader.
+// Map/seal/unmap a caller-supplied PE image through Tiramisu.
 // This diagnostic never invokes the guest entry point or TLS callbacks.
 extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_ProbePeLoader(
     const unsigned char* file, size_t file_size, unsigned long* loader_error) noexcept
@@ -169,7 +162,7 @@ extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_GetBuildInfo(
     wchar_t* buffer, int capacity) noexcept
 {
     constexpr wchar_t info[] =
-        L"XPLAY OS Native Runtime Bridge | ABI 1 | UWP memory backend prototype | TRT loader linkage pending";
+        L"XPLAY OS Native Runtime Bridge | ABI 1 | UWP memory backend | TRT PE map/seal/unmap linked; guest execution disabled";
     if (!buffer || capacity <= 0) return -1;
     const size_t required = (sizeof(info) / sizeof(info[0]));
     if (static_cast<size_t>(capacity) < required) return static_cast<int>(required);
@@ -177,9 +170,7 @@ extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_GetBuildInfo(
     return static_cast<int>(required - 1);
 }
 
-// Exercise the same callback sequence required by the Tiramisu loader:
-// allocate RW -> write data -> protect RX -> release. The page is never
-// executed, and the backend explicitly rejects RWX protection requests.
+// Exercise the backend callbacks without executing any guest code.
 extern "C" __declspec(dllexport) int __stdcall
 XPlayRuntime_ProbeTiramisuBackend(unsigned long* win32_error) noexcept
 {
@@ -213,7 +204,6 @@ XPlayRuntime_ProbeTiramisuBackend(unsigned long* win32_error) noexcept
         return 3;
     }
 
-    // The backend must refuse an RWX transition.
     if (g_trt_backend.protect(memory, static_cast<std::size_t>(page),
                         kTrtProtRead | kTrtProtWrite | kTrtProtExecute) == 0) {
         g_trt_backend.release(memory, static_cast<std::size_t>(page));
@@ -221,12 +211,11 @@ XPlayRuntime_ProbeTiramisuBackend(unsigned long* win32_error) noexcept
         return 4;
     }
 
-    g_trt_backend.log("TRT backend contract callbacks present; memory probe passed RW -> RX; RWX rejected");
+    g_trt_backend.log("TRT backend callbacks passed RW -> RX; RWX rejected");
     trt_uwp_release(memory, static_cast<std::size_t>(page));
     return 0;
 }
 
-// Preserve the original export name for ABI compatibility with older clients.
 extern "C" __declspec(dllexport) int __stdcall
 XPlayRuntime_ProbeMemoryBackend(unsigned long* win32_error) noexcept
 {
