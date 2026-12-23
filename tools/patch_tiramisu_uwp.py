@@ -123,4 +123,85 @@ elif new_decl not in source:
     raise SystemExit("x86_image.cpp: cdecl runner declaration changed unexpectedly")
 write_if_changed(path, original, source, "x86 cdecl C ABI")
 
+
+# x86 parity: MSVC has no __builtin_popcount. Fold the low byte and use a
+# 16-bit parity lookup constant; this is compiler-independent.
+path, source = read("src/trt/x86_32.cpp")
+original = source
+old_parity = "bool parity_even(u32 v) { return (__builtin_popcount(v & 0xffu) & 1) == 0; }"
+new_parity = """bool parity_even(u32 v) {
+  v ^= v >> 4;
+  v &= 0x0fu;
+  return ((0x6996u >> v) & 1u) == 0;
+}"""
+if old_parity in source:
+    source = source.replace(old_parity, new_parity, 1)
+elif new_parity not in source:
+    raise SystemExit("x86_32.cpp: parity implementation changed unexpectedly")
+write_if_changed(path, original, source, "portable x86 parity")
+
+# Audio getter's public ABI is void-returning. Bridge the int-returning host
+# callback through a correctly typed void trampoline instead of casting it.
+path, source = read("src/trt/bridge_audio.cpp")
+original = source
+old_end = """trt_audio_voice_submit_fn g_voice_hook = nullptr;
+void* g_voice_user = nullptr;
+
+} // namespace"""
+new_end = """trt_audio_voice_submit_fn g_voice_hook = nullptr;
+void* g_voice_user = nullptr;
+
+void trt_audio_submit_void_trampoline(const void* pcm, u32 bytes, u32 rate,
+                                      u32 channels, u32 bytes_per_sample,
+                                      void* user) {
+  if (g_hooks.submit)
+    (void)g_hooks.submit(pcm, bytes, rate, channels, bytes_per_sample,
+                         user ? user : g_hooks.user);
+}
+
+} // namespace"""
+if old_end in source:
+    source = source.replace(old_end, new_end, 1)
+old_get = """  if (submit) *submit = (void (*)(const void*, u32, u32, u32, u32, void*))g_hooks.submit;
+  if (user) *user = g_hooks.user;"""
+new_get = """  if (submit) *submit = g_hooks.submit ? trt_audio_submit_void_trampoline : nullptr;
+  if (user) *user = g_hooks.user;"""
+if old_get in source:
+    source = source.replace(old_get, new_get, 1)
+elif new_get not in source:
+    raise SystemExit("bridge_audio.cpp: audio hook getter changed unexpectedly")
+write_if_changed(path, original, source, "audio hook ABI-safe trampoline")
+
+# DirectSound can use either its int-returning explicitly bound sink or the
+# legacy void hook. Keep the two signatures separate; never cast function types.
+path, source = read("src/trt/bridge_dsound.cpp")
+original = source
+old_globals = """int (*g_submit)(const void* pcm, u32 bytes, u32 rate, u32 channels,
+                u32 bytes_per_sample, void* user) = nullptr;
+void* g_submit_user = nullptr;"""
+new_globals = """int (*g_submit)(const void* pcm, u32 bytes, u32 rate, u32 channels,
+                u32 bytes_per_sample, void* user) = nullptr;
+void (*g_legacy_submit)(const void* pcm, u32 bytes, u32 rate, u32 channels,
+                        u32 bytes_per_sample, void* user) = nullptr;
+void* g_submit_user = nullptr;"""
+if old_globals in source:
+    source = source.replace(old_globals, new_globals, 1)
+old_emit = """  if (!g_submit) {
+    void (*fn)(const void*, u32, u32, u32, u32, void*) = nullptr;
+    trt_audio_get_hooks(&fn, &g_submit_user);
+    g_submit = (int (*)(const void*, u32, u32, u32, u32, void*))fn;
+  }
+  if (g_submit) g_submit(pcm, bytes, rate, channels, bps, g_submit_user);"""
+new_emit = """  if (!g_submit && !g_legacy_submit)
+    trt_audio_get_hooks(&g_legacy_submit, &g_submit_user);
+  if (g_submit)
+    (void)g_submit(pcm, bytes, rate, channels, bps, g_submit_user);
+  else if (g_legacy_submit)
+    g_legacy_submit(pcm, bytes, rate, channels, bps, g_submit_user);"""
+if old_emit in source:
+    source = source.replace(old_emit, new_emit, 1)
+elif new_emit not in source:
+    raise SystemExit("bridge_dsound.cpp: sink dispatch changed unexpectedly")
+write_if_changed(path, original, source, "DirectSound audio hook ABI-safe dispatch")
+
 print("Tiramisu v0.2.54.0 UWP compatibility patch completed.")
