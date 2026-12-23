@@ -134,6 +134,11 @@ extern "C" __declspec(dllexport) int __stdcall XPlayRuntime_ProbePeLoader(
     }
 
     trt_resolver resolver{};
+    trt_resolver_default(&resolver);
+    if (!resolver.resolve) {
+        if (loader_error) *loader_error = ERROR_PROC_NOT_FOUND;
+        return 2;
+    }
     trt_image* image = nullptr;
     const int map_result = trt_map_pe(
         &g_trt_backend, &resolver, reinterpret_cast<const u8*>(file), file_size, &image);
