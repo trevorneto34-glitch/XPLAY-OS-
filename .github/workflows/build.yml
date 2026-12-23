@@ -45,18 +45,22 @@ jobs:
           & $installer modify --installPath $vsPath --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --quiet --wait --norestart --nocache
           if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar as ferramentas C++ UWP v143 (codigo $LASTEXITCODE)." }
           Write-Host "Ferramentas C++ UWP v143 instaladas em: $vsPath"
-          # No VS 2022, os arquivos de plataforma do MSBuild ficam sob
-          # MSBuild\Microsoft\VC\v170\Platforms, nao em VC\Platforms.
-          $uwpToolset = Join-Path $vsPath "MSBuild\Microsoft\VC\v170\Platforms\UWP\PlatformToolsets\v143"
+          # Para projetos UWP, o toolset fica em Application Type\Windows Store,
+          # separado das pastas de plataformas desktop do MSBuild.
+          $uwpToolset = Join-Path $vsPath "MSBuild\Microsoft\VC\v170\Application Type\Windows Store\10.0\Platforms\x64\PlatformToolsets\v143"
           if (!(Test-Path $uwpToolset)) {
-            $platformRoot = Join-Path $vsPath "MSBuild\Microsoft\VC\v170\Platforms"
-            Write-Host "Pastas de plataforma encontradas:"
-            Get-ChildItem $platformRoot -Recurse -Directory -ErrorAction SilentlyContinue |
-              Where-Object { $_.Name -eq "v143" -or $_.Name -eq "UWP" } |
-              Select-Object -ExpandProperty FullName | Write-Host
-            throw "O toolset UWP v143 nao foi encontrado no caminho correto do MSBuild: $uwpToolset."
+            $uwpRoot = Join-Path $vsPath "MSBuild\Microsoft\VC\v170\Application Type\Windows Store\10.0"
+            Write-Host "Estrutura UWP Windows Store encontrada:"
+            if (Test-Path $uwpRoot) {
+              Get-ChildItem $uwpRoot -Recurse -Directory -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -eq "v143" -or $_.Name -eq "x64" -or $_.Name -eq "ARM64" } |
+                Select-Object -ExpandProperty FullName | Write-Host
+            } else {
+              Write-Host "A pasta Application Type\Windows Store\10.0 nao existe."
+            }
+            throw "O toolset UWP v143 x64 nao foi encontrado em: $uwpToolset. A instalacao do componente UWP VC precisa ser investigada."
           }
-          Write-Host "UWP v143 confirmado em: $uwpToolset"
+          Write-Host "UWP v143 x64 confirmado em: $uwpToolset"
 
       - name: Preparar MSBuild
         uses: microsoft/setup-msbuild@v2
