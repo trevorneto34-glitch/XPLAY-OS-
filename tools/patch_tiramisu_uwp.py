@@ -93,6 +93,61 @@ if "__atomic_store_n" in source:
 if "GetModuleHandleW" in source and "WINAPI_FAMILY != WINAPI_FAMILY_APP" not in source:
     raise SystemExit("Desktop-only GetModuleHandleW path was not guarded")
 
+
+# The VFS spin lock uses GCC atomic builtins in upstream. Use the Windows
+# interlocked primitive in this MSVC/UWP-only CI checkout; it provides a
+# full barrier, which is at least as strong as the acquire/release ordering.
+vfs_path = Path("Tiramisu/src/trt/vfs.cpp")
+if not vfs_path.is_file():
+    raise SystemExit(f"Missing Tiramisu VFS source: {vfs_path}")
+vfs_source = vfs_path.read_text(encoding="utf-8")
+vfs_original = vfs_source
+vfs_lock_old = """volatile long g_vfs_lock_word = 0;
+void vfs_lock(void) {
+  while (__atomic_exchange_n(&g_vfs_lock_word, 1, __ATOMIC_ACQUIRE) != 0) {}
+}
+void vfs_unlock(void) {
+  __atomic_store_n(&g_vfs_lock_word, 0, __ATOMIC_RELEASE);
+}"""
+vfs_lock_new = """volatile long g_vfs_lock_word = 0;
+void vfs_lock(void) {
+#if defined(_MSC_VER)
+  while (InterlockedExchange(&g_vfs_lock_word, 1) != 0) {}
+#else
+  while (__atomic_exchange_n(&g_vfs_lock_word, 1, __ATOMIC_ACQUIRE) != 0) {}
+#endif
+}
+void vfs_unlock(void) {
+#if defined(_MSC_VER)
+  InterlockedExchange(&g_vfs_lock_word, 0);
+#else
+  __atomic_store_n(&g_vfs_lock_word, 0, __ATOMIC_RELEASE);
+#endif
+}"""
+if vfs_lock_old in vfs_source:
+    vfs_source = vfs_source.replace(vfs_lock_old, vfs_lock_new, 1)
+elif vfs_lock_new not in vfs_source:
+    raise SystemExit("Unexpected vfs.cpp: VFS lock implementation changed")
+if vfs_source != vfs_original:
+    vfs_path.write_text(vfs_source, encoding="utf-8", newline="\\n")
+    print("Applied MSVC Interlocked VFS lock shim.")
+
+# The PE32 runner is exported to the C++ runtime through a C ABI declaration.
+# MSVC otherwise decorates this definition with C++ linkage.
+x86_path = Path("Tiramisu/src/trt/x86_image.cpp")
+if not x86_path.is_file():
+    raise SystemExit(f"Missing Tiramisu x86 image source: {x86_path}")
+x86_source = x86_path.read_text(encoding="utf-8")
+x86_old = "int trt_x86_run_cdecl(trt_image* img, u32 entry_va, const u32 args[3],"
+x86_new = 'extern "C" int trt_x86_run_cdecl(trt_image* img, u32 entry_va, const u32 args[3],'
+if x86_old in x86_source:
+    x86_source = x86_source.replace(x86_old, x86_new, 1)
+elif x86_new not in x86_source:
+    raise SystemExit("Unexpected x86_image.cpp: cdecl runner definition not found")
+if x86_source != x86_path.read_text(encoding="utf-8"):
+    x86_path.write_text(x86_source, encoding="utf-8", newline="\\n")
+    print("Applied C linkage to the x86 cdecl runner.")
+
 # MSVC does not implement GNU weak symbols. In the UWP build the PE loader
 # is compiled into this DLL, so its three delay-load functions are present.
 # The optional hook data symbols are represented by local null defaults.
