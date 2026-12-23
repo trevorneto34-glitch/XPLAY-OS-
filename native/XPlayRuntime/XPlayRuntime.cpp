@@ -112,8 +112,8 @@ namespace
         OutputDebugStringA("\\n");
     }
 
-    // Resolve only package-graph or OS System32 modules. Never accept a caller
-    // supplied path: guest imports are DLL basenames, not filesystem paths.
+    // Resolve only package-graph modules. Never accept a caller-supplied path:
+    // guest imports are DLL basenames, not filesystem paths.
     bool trt_uwp_module_name(const char* module, wchar_t* wide, int capacity) noexcept
     {
         if (!module || !wide || capacity < 2) return false;
@@ -144,9 +144,26 @@ namespace
 
     void* trt_uwp_system_export(const char* module, const char* symbol) noexcept
     {
-        if (!symbol || !symbol[0] || symbol[0] == '#') return nullptr;
+        if (!symbol || !symbol[0]) return nullptr;
         HMODULE handle = trt_uwp_get_system_module(module, true);
-        return handle ? reinterpret_cast<void*>(GetProcAddress(handle, symbol)) : nullptr;
+        if (!handle) return nullptr;
+
+        // Tiramisu encodes ordinal imports as "#<decimal>" for its
+        // two-argument system-loader callback. GetProcAddress accepts an
+        // ordinal in the low word of LPCSTR; validate before constructing it.
+        if (symbol[0] == '#') {
+            unsigned long ordinal = 0;
+            for (const char* p = symbol + 1; *p; ++p) {
+                if (*p < '0' || *p > '9') return nullptr;
+                ordinal = ordinal * 10ul + static_cast<unsigned long>(*p - '0');
+                if (ordinal > 0xfffful) return nullptr;
+            }
+            if (ordinal == 0) return nullptr;
+            const auto ordinal_name = reinterpret_cast<LPCSTR>(
+                static_cast<ULONG_PTR>(ordinal));
+            return reinterpret_cast<void*>(GetProcAddress(handle, ordinal_name));
+        }
+        return reinterpret_cast<void*>(GetProcAddress(handle, symbol));
     }
 
     bool trt_uwp_system_module(const char* module, bool allow_load) noexcept
