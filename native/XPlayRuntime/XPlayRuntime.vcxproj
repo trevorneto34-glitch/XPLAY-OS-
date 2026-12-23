@@ -79,14 +79,18 @@
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\pe_loader.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\module_table.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\images.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\x86_image.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\x86_32.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\iso.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\bridge_crypt32.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\vfs.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\pe_exports.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\trt_trace.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\apiset.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\dynamic_api.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\thunk.cpp" />
-    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\bridge_membudget.cpp" />
     <ClCompile Include="TiramisuUwpKernel32Shim.cpp" />
+    <ClCompile Include="XPlayLoaderDiagnosticShims.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
