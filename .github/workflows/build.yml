@@ -30,6 +30,8 @@ jobs:
             throw "A revisao do Tiramisu nao corresponde a versao validada."
           }
 
+      - name: Patch Tiramisu UWP compatibility
+        run: py -3 tools/patch_tiramisu_uwp.py
       - name: Instalar ferramentas C++ para UWP (v143)
         shell: pwsh
         run: |
