@@ -102,6 +102,8 @@ if not vfs_path.is_file():
     raise SystemExit(f"Missing Tiramisu VFS source: {vfs_path}")
 vfs_source = vfs_path.read_text(encoding="utf-8")
 vfs_original = vfs_source
+if "#include <windows.h>" not in vfs_source:
+    vfs_source = vfs_source.replace('#include "trt.h"', '#include "trt.h"\n#if defined(_WIN32)\n#include <windows.h>\n#endif', 1)
 vfs_lock_old = """volatile long g_vfs_lock_word = 0;
 void vfs_lock(void) {
   while (__atomic_exchange_n(&g_vfs_lock_word, 1, __ATOMIC_ACQUIRE) != 0) {}
