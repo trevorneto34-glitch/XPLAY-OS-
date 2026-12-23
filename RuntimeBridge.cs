@@ -44,15 +44,14 @@ namespace XPLAY_OS
             Buffer.BlockCopy(bytes, 0, image, offset, bytes.Length);
         }
 
-        // Minimal import-free PE32+ fixture: one aligned section, no entry
-        // point, imports or TLS callbacks. DYNAMIC_BASE permits relocation
-        // without absolute fixup entries. Guest code is never executed.
+        // Minimal PE32+ fixture with one builtin import. It has no entry point
+        // or TLS callbacks; the import is bound but never called.
         private static byte[] BuildMinimalPe64Fixture()
         {
             const int ntOffset = 0x80;
             const int optionalOffset = ntOffset + 24;
             const int sectionOffset = optionalOffset + 0xF0;
-            byte[] image = new byte[0x400];
+            byte[] image = new byte[0x600];
 
             WriteUInt16(image, 0x00, 0x5A4D);
             WriteUInt32(image, 0x3C, ntOffset);
@@ -73,14 +72,31 @@ namespace XPLAY_OS
             WriteUInt16(image, optionalOffset + 68, 3);
             WriteUInt16(image, optionalOffset + 70, 0x0040);
             WriteUInt32(image, optionalOffset + 108, 16);
+            // Import directory: one mscoree.dll descriptor plus null terminator.
+            WriteUInt32(image, optionalOffset + 120, 0x1100);
+            WriteUInt32(image, optionalOffset + 124, 40);
 
-            byte[] sectionName = Encoding.ASCII.GetBytes(".text");
+            byte[] sectionName = Encoding.ASCII.GetBytes(".rdata");
             Buffer.BlockCopy(sectionName, 0, image, sectionOffset, sectionName.Length);
             WriteUInt32(image, sectionOffset + 8, 0x1000);
             WriteUInt32(image, sectionOffset + 12, 0x1000);
-            WriteUInt32(image, sectionOffset + 16, 0x200);
+            WriteUInt32(image, sectionOffset + 16, 0x400);
             WriteUInt32(image, sectionOffset + 20, 0x200);
-            WriteUInt32(image, sectionOffset + 36, 0x60000020);
+            WriteUInt32(image, sectionOffset + 36, 0x40000040);
+
+            // IMAGE_IMPORT_DESCRIPTOR at RVA 0x1100 (file offset 0x300).
+            WriteUInt32(image, 0x300, 0x1140); // OriginalFirstThunk
+            WriteUInt32(image, 0x30C, 0x1180); // Name
+            WriteUInt32(image, 0x310, 0x1160); // FirstThunk
+
+            // INT and IAT each contain one name thunk and a null terminator.
+            WriteUInt64(image, 0x340, 0x1190);
+            WriteUInt64(image, 0x360, 0x1190);
+            byte[] moduleName = Encoding.ASCII.GetBytes("mscoree.dll");
+            Buffer.BlockCopy(moduleName, 0, image, 0x380, moduleName.Length);
+            WriteUInt16(image, 0x390, 0); // Hint
+            byte[] importName = Encoding.ASCII.GetBytes("_CorExeMain");
+            Buffer.BlockCopy(importName, 0, image, 0x392, importName.Length);
 
             return image;
         }
@@ -126,8 +142,8 @@ namespace XPLAY_OS
             }
 
             string fixtureStatus = fixtureProbe == 0
-                ? "Synthetic PE64 fixture mapped, sealed and unmapped successfully (guest code not executed)."
-                : "Synthetic PE64 fixture failed at loader stage " + fixtureProbe
+                ? "Synthetic PE64 fixture mapped, mscoree!_CorExeMain import resolved, sealed and unmapped (guest code not executed)."
+                : "Synthetic PE64 import fixture failed at loader stage " + fixtureProbe
                     + " (loader error=" + fixtureError + ").";
 
             return "Native bridge loaded. ABI=" + abi + "; " + info.ToString()
