@@ -79,6 +79,9 @@
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\pe_loader.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\module_table.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\images.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\vfs.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\pe_exports.cpp" />
+    <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\trt_trace.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\apiset.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\dynamic_api.cpp" />
     <ClCompile Include="$(ProjectDir)..\..\Tiramisu\src\trt\thunk.cpp" />
