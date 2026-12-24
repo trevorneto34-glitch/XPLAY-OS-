@@ -69,3 +69,40 @@ No commit que adicionou a importação de pasta completa, a build UWP/MSIX e
 o teste offline do Tiramisu passaram. Isso não é ainda uma validação de
 execução no Xbox. O PR permanece draft e não deve ser mesclado antes da
 implementação do host hospedável e de uma validação funcional no console.
+## Auditoria de código da próxima etapa
+
+Na revisão linha a linha do release fixado, foram confirmados estes pontos:
+
+- `src/host/main.cpp` contém `run_game(...)`, que prepara o ambiente por título:
+  reseta estado do guest, instala backend de memória/unwind, chama
+  `trt_bridge_boot`, registra bridges e rotas SYSTEM, configura o pump,
+  monta os drives C:/Z:, sintetiza o perfil, provisiona bridges, inicializa
+  o runtime, prepara o depot, executa preflight e então carrega o PE.
+- O caminho PE32 chama `x86_cpu_init` e `x86_run_pe32`.
+- O caminho PE64 chama `run_guest_trapped`, que executa TLS callbacks e
+  entrypoint com tratamento SEH, traps de saída e watchdog.
+- O mesmo `main.cpp` também declara `tiramisu_host` como
+  `IFrameworkViewSource`/`IFrameworkView` e cria a própria `CoreWindow`,
+  swapchain, entrada e áudio. Portanto, copiar esse arquivo inteiro para a
+  DLL do XPLAY OS não é uma integração válida: ele tenta ser o host UWP
+  principal e conflita com o ciclo de vida que já pertence ao XPLAY OS.
+- A DLL atual compila apenas uma seleção pequena de fontes TRT. Ela não
+  compila o host `run_game`, o executor PE64 `run_guest_trapped`, o
+  interpretador `x86_exec.cpp`, nem o conjunto de bridges/serviços que o
+  bootstrap oficial registra. O comentário do `pe_loader.cpp` também
+  deixa claro que o loader isolado é load-only; a execução é coordenada
+  pelo host oficial.
+
+### Decisão técnica
+
+A integração deve ser feita por extração/adaptação do núcleo de lançamento,
+não por inclusão integral do `main.cpp` e não por chamada a um processo
+filho. O adaptador hospedado precisa receber do XPLAY OS os recursos que
+normalmente pertencem ao host (janela/superfície gráfica, input, áudio,
+diretórios e callbacks), inicializar os serviços TRT e manter o worker do
+guest sob controle do ciclo de vida do app.
+
+A próxima alteração de código só deve ser feita depois de identificar as
+dependências reais do bootstrap e do executor. Não adicionar exports
+“StartGame” que apenas retornem sucesso, nem marcar um jogo como running
+antes de o guest entrar no caminho de execução.
