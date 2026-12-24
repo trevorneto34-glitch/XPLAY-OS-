@@ -239,10 +239,12 @@ path, source = read("tests/test_user32_wineport.cpp")
 original = source
 old_paint = "    u8 ps[64] = {};"
 new_paint = "    u8 ps[72] = {};"
-if old_paint in source:
-    source = source.replace(old_paint, new_paint, 1)
-elif new_paint not in source:
-    raise SystemExit("test_user32_wineport.cpp: BeginPaint buffer anchor changed")
+paint_count = source.count(old_paint)
+if paint_count:
+    source = source.replace(old_paint, new_paint)
+elif source.count(new_paint) < 2:
+    raise SystemExit("test_user32_wineport.cpp: expected both BeginPaint buffers to be 72 bytes")
+print(f"Adjusted {paint_count} WinePort BeginPaint test buffers")
 write_if_changed(path, original, source, "WinePort BeginPaint x64 PAINTSTRUCT test buffer")
 
 # x86 parity: MSVC has no __builtin_popcount. Fold the low byte and use a
