@@ -46,7 +46,7 @@ namespace XPLAY_OS
                     return;
                 }
 
-                GamesStatusText.Text = "Jogo adicionado à biblioteca: " + imported.Name;
+                GamesStatusText.Text = "Pasta do jogo importada: " + imported.Name;
                 await RefreshGameLibraryAsync();
             }
             catch (Exception ex)
@@ -98,7 +98,7 @@ namespace XPLAY_OS
                 });
                 details.Children.Add(new TextBlock
                 {
-                    Text = "Importado • aguardando integração de execução",
+                    Text = "Pasta e dependências copiadas • execução ainda em integração",
                     Foreground = new SolidColorBrush(Color.FromArgb(255, 110, 205, 235)),
                     FontSize = 12,
                     Margin = new Thickness(0, 4, 0, 0)
