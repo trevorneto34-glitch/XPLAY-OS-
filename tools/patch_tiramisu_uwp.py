@@ -348,7 +348,7 @@ write_if_changed(path, original, source, "zero-initialize x86 execution test con
 path, source = read("src/guest/guest_game.c")
 original = source
 old_import = "__attribute__((dllimport)) const u16* GSTD GetEnvironmentStringsW(void);"
-new_import = old_import + "\\n__attribute__((dllimport)) int GSTD FreeEnvironmentStringsW(const u16* block);"
+new_import = old_import + "\n__attribute__((dllimport)) int GSTD FreeEnvironmentStringsW(const u16* block);"
 if old_import in source:
     source = source.replace(old_import, new_import, 1)
 elif new_import not in source:
@@ -371,13 +371,13 @@ write_if_changed(path, original, source, "free guest environment block after ins
 path, source = read("tests/test_game_boot.cpp")
 original = source
 old_decl = "const u16* TRT_STDCALL trt_GetEnvironmentStringsW();"
-new_decl = old_decl + "\\nint TRT_STDCALL trt_FreeEnvironmentStringsW(const u16*);"
+new_decl = old_decl + "\nint TRT_STDCALL trt_FreeEnvironmentStringsW(const u16*);"
 if old_decl in source:
     source = source.replace(old_decl, new_decl, 1)
 elif new_decl not in source:
     raise SystemExit("test_game_boot.cpp: environment bridge declaration changed")
 old_thunk = '      {"GetEnvironmentStringsW", (void*)&trt_GetEnvironmentStringsW},'
-new_thunk = old_thunk + '\\n      {"FreeEnvironmentStringsW", (void*)&trt_FreeEnvironmentStringsW},'
+new_thunk = old_thunk + '\n      {"FreeEnvironmentStringsW", (void*)&trt_FreeEnvironmentStringsW},'
 if old_thunk in source:
     source = source.replace(old_thunk, new_thunk, 1)
 elif new_thunk not in source:
