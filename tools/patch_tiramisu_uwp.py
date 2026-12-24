@@ -275,8 +275,18 @@ host_flags = {
 }
 for old, new in host_flags.items():
     source = source.replace(old, new)
+
+# The fixed-base PE fixture normally uses 0x140000000, which lies inside
+# ASan's reserved shadow gap. Move only this test fixture to a high canonical
+# user-space address outside that gap so MAP_FIXED_NOREPLACE can honor it.
+old_fixed_base = "/FIXED /BASE:0x140000000 /OUT:\"$out/guest_hello_fixed.exe\""
+new_fixed_base = "/FIXED /BASE:0x600000000000 /OUT:\"$out/guest_hello_fixed.exe\""
+if old_fixed_base in source:
+    source = source.replace(old_fixed_base, new_fixed_base, 1)
+elif new_fixed_base not in source:
+    raise SystemExit("build-test.sh: fixed-base PE fixture anchor changed")
 if source == original:
-    raise SystemExit("build-test.sh: no host compiler flags matched for ASan instrumentation")
-write_if_changed(path, original, source, "AddressSanitizer instrumentation for host offline tests")
+    raise SystemExit("build-test.sh: no host compiler flags or ASan-safe fixed base matched")
+write_if_changed(path, original, source, "ASan instrumentation and shadow-safe fixed-base PE fixture")
 
 print("Tiramisu v0.2.54.0 UWP compatibility patch completed.")
