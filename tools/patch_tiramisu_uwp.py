@@ -384,6 +384,19 @@ elif new_thunk not in source:
     raise SystemExit("test_game_boot.cpp: environment resolver thunk changed")
 write_if_changed(path, original, source, "wire FreeEnvironmentStringsW into game boot fixture")
 
+# The game-shaped PE links its kernel32 imports against this test .def file.
+# Export FreeEnvironmentStringsW here as well as registering the runtime thunk
+# above; otherwise lld-link cannot produce guest_game.exe before the host
+# resolver ever gets a chance to bind the symbol at load time.
+path, source = read("src/guest/kernel32.def")
+original = source
+if "FreeEnvironmentStringsW" not in source:
+    anchor = "    GetEnvironmentStringsW"
+    if anchor not in source:
+        raise SystemExit("kernel32.def: GetEnvironmentStringsW export anchor changed")
+    source = source.replace(anchor, anchor + "\\n    FreeEnvironmentStringsW", 1)
+write_if_changed(path, original, source, "export FreeEnvironmentStringsW for game-shaped guest link")
+
 # Instrument the Linux host-side offline suite (including libtrt itself) with
 # AddressSanitizer. Keep Windows-targeted guest PE compilation untouched.
 path, source = read("tools/build-test.sh")
