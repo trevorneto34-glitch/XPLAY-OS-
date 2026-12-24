@@ -157,6 +157,69 @@ elif new_eager not in source:
     raise SystemExit("x86_exec.cpp: eager 4GB commit block changed unexpectedly")
 write_if_changed(path, original, source, "PE32 sparse 4GB guest memory with UWP FromApp allocation")
 
+# PE32 bridge pointer arguments must commit their guest pages before a host
+# API dereferences the translated pointer. The 4 GiB reservation is sparse,
+# so translating a guest VA alone does not make its page writable.
+path, source = read("src/trt/x86_bridge.cpp")
+original = source
+old_note = """    // NOTE: this only rejects a name running past 32K chars without NUL (or
+    // past the 4 GB edge). It does NOT detect a bogus in-arena pointer:
+    // xg_ensure_reserved commits the whole 4 GB arena up front, so any
+    // in-arena VA reads as (empty) memory. The host-fault fix is the
+    // ptr_mask translation below, not this check."""
+new_note = """    // NOTE: the guest arena is sparse. This validates guest strings but
+    // does not commit arbitrary pointer arguments; ptr-mask dispatch below
+    // commits target pages before translating guest VAs for host use."""
+if old_note in source:
+    source = source.replace(old_note, new_note, 1)
+elif new_note not in source:
+    raise SystemExit("x86_bridge.cpp: stale full-arena pointer note changed unexpectedly")
+old_wide_ptr = """                if ((mask & (1u << slot)) && ctx->mem.base && v) {
+                    // Guest VA -> host pointer into the contiguous 4GB reservation.
+                    a[p] = (uint64_t)(uintptr_t)(ctx->mem.base + v);
+                } else {"""
+new_wide_ptr = """                if ((mask & (1u << slot)) && ctx->mem.base && v) {
+                    size_t span = 1;
+                    if (mod_eq(module, "kernel32") && slot == 0 &&
+                        (sym_eq(symbol, "GetSystemTimeAsFileTime") ||
+                         sym_eq(symbol, "GetSystemTimePreciseAsFileTime")))
+                        span = sizeof(uint64_t);
+                    if (x86_mem_commit(ctx, v, span) != 0) {
+                        ctx->execution = X86_EXEC_MEMORY;
+                        if (ctx->log) ctx->log("x86_bridge: failed to commit guest pointer");
+                        return 0;
+                    }
+                    // Guest VA -> committed host page inside the 4GB reservation.
+                    a[p] = (uint64_t)(uintptr_t)(ctx->mem.base + v);
+                } else {"""
+if old_wide_ptr in source:
+    source = source.replace(old_wide_ptr, new_wide_ptr, 1)
+elif new_wide_ptr not in source:
+    raise SystemExit("x86_bridge.cpp: wide pointer conversion anchor changed")
+old_plain_ptr = """            if (i < nargs && (mask & (1u << i)) && ctx->mem.base && v) {
+                // Guest VA -> host pointer into the contiguous 4GB reservation.
+                a[i] = (uint64_t)(uintptr_t)(ctx->mem.base + v);
+            } else {"""
+new_plain_ptr = """            if (i < nargs && (mask & (1u << i)) && ctx->mem.base && v) {
+                size_t span = 1;
+                if (mod_eq(module, "kernel32") && i == 0 &&
+                    (sym_eq(symbol, "GetSystemTimeAsFileTime") ||
+                     sym_eq(symbol, "GetSystemTimePreciseAsFileTime")))
+                    span = sizeof(uint64_t);
+                if (x86_mem_commit(ctx, v, span) != 0) {
+                    ctx->execution = X86_EXEC_MEMORY;
+                    if (ctx->log) ctx->log("x86_bridge: failed to commit guest pointer");
+                    return 0;
+                }
+                // Guest VA -> committed host page inside the 4GB reservation.
+                a[i] = (uint64_t)(uintptr_t)(ctx->mem.base + v);
+            } else {"""
+if old_plain_ptr in source:
+    source = source.replace(old_plain_ptr, new_plain_ptr, 1)
+elif new_plain_ptr not in source:
+    raise SystemExit("x86_bridge.cpp: pointer conversion anchor changed")
+write_if_changed(path, original, source, "commit sparse guest pages before host pointer bridges")
+
 # Ensure the PE32 cdecl runner exports the C ABI expected by XPlayRuntime.
 path, source = read("src/trt/x86_image.cpp")
 original = source
