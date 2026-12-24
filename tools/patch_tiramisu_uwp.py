@@ -356,12 +356,12 @@ elif new_import not in source:
 old_scan_end = """    if (p[0] == 0 && p[1] == 0) break;  // end of the block
   }
 
-  // 6. module path must be the Z:\\\\ virtual drive"""
+  // 6. module path must be the Z:\\ virtual drive"""
 new_scan_end = """    if (p[0] == 0 && p[1] == 0) break;  // end of the block
   }
   if (env) FreeEnvironmentStringsW(env);
 
-  // 6. module path must be the Z:\\\\ virtual drive"""
+  // 6. module path must be the Z:\\ virtual drive"""
 if old_scan_end in source:
     source = source.replace(old_scan_end, new_scan_end, 1)
 elif new_scan_end not in source:
