@@ -112,6 +112,51 @@ elif new_lock not in source:
     raise SystemExit("vfs.cpp: lock implementation changed unexpectedly")
 write_if_changed(path, original, source, "VFS MSVC Interlocked lock")
 
+# PE32 guest memory: use AppContainer-compatible reservation/commit APIs on
+# Windows, and commit pages only when x86_mem_commit() asks for them. The
+# previous implementation committed the full 4 GiB reservation immediately,
+# which needlessly charged the process commit limit before the guest touched
+# any pages. This keeps the guest VA layout while making physical commitment
+# demand-driven on both Windows and Linux.
+path, source = read("src/trt/x86_exec.cpp")
+original = source
+old_alloc = """static void* xg_reserve4g(size_t size) {
+    return VirtualAlloc(nullptr, size, MEM_RESERVE, PAGE_NOACCESS);
+}
+static int xg_commit_pages(void* base, size_t off, size_t size) {
+    return VirtualAlloc((char*)base + off, size, MEM_COMMIT, PAGE_READWRITE) ? 0 : -1;
+}"""
+new_alloc = """static void* xg_reserve4g(size_t size) {
+    return VirtualAllocFromApp(nullptr, size, MEM_RESERVE, PAGE_NOACCESS);
+}
+static int xg_commit_pages(void* base, size_t off, size_t size) {
+    return VirtualAllocFromApp((char*)base + off, size, MEM_COMMIT, PAGE_READWRITE) ? 0 : -1;
+}"""
+if old_alloc in source:
+    source = source.replace(old_alloc, new_alloc, 1)
+elif new_alloc not in source:
+    raise SystemExit("x86_exec.cpp: Windows 4GB allocation backend changed unexpectedly")
+old_eager = """    // Commit the entire 4 GB reservation up front so that guest writes (and
+    // host bridges writing through guest pointers) never SIGSEGV on an
+    // uncommitted page. mprotect on the whole range is a single syscall and
+    // allocates no physical memory (pages are demand-zeroed by the kernel).
+    if (xg_commit_pages(ctx->mem.base, 0, (size_t)X86_PAGE_COUNT * X86_PAGE_SIZE) != 0)
+        return -1;
+    // Mark every page as committed in the bitmap.
+    for (size_t i = 0; i < sizeof(ctx->mem.map) / sizeof(ctx->mem.map[0]); i++)
+        ctx->mem.map[i] = ~0ULL;
+    ctx->mem.committed = (size_t)X86_PAGE_COUNT * X86_PAGE_SIZE;"""
+new_eager = """    // Keep the 4 GiB guest VA reservation sparse. x86_mem_commit() commits
+    // only the pages actually touched by the loader, stack, TLS, or guest.
+    // This avoids charging the process commit limit for the entire address
+    // space before execution begins and works with AppContainer FromApp APIs.
+    ctx->mem.committed = 0;"""
+if old_eager in source:
+    source = source.replace(old_eager, new_eager, 1)
+elif new_eager not in source:
+    raise SystemExit("x86_exec.cpp: eager 4GB commit block changed unexpectedly")
+write_if_changed(path, original, source, "PE32 sparse 4GB guest memory with UWP FromApp allocation")
+
 # Ensure the PE32 cdecl runner exports the C ABI expected by XPlayRuntime.
 path, source = read("src/trt/x86_image.cpp")
 original = source
