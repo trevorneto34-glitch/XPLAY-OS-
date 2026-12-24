@@ -255,11 +255,11 @@ write_if_changed(path, original, source, "DirectSound audio hook ABI-safe dispat
 # value-initialized before their first call. Patch only the ephemeral CI copy.
 path, source = read("tests/test_x86_exec.cpp")
 original = source
-old_fixture = "        x86_context c;\\n        setup(&c);"
-new_fixture = "        x86_context c{};\\n        setup(&c);"
+old_fixture = "        x86_context c;\n        setup(&c);"
+new_fixture = "        x86_context c{};\n        setup(&c);"
 if old_fixture in source:
     source = source.replace(old_fixture, new_fixture)
-elif "        x86_context c{};\\n        setup(&c);" not in source:
+elif "        x86_context c{};\n        setup(&c);" not in source:
     raise SystemExit("test_x86_exec.cpp: context fixture initialization anchor changed")
 write_if_changed(path, original, source, "zero-initialize x86 execution test contexts")
 
