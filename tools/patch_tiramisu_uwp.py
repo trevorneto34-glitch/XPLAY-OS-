@@ -263,4 +263,20 @@ elif "        x86_context c{};\n        setup(&c);" not in source:
     raise SystemExit("test_x86_exec.cpp: context fixture initialization anchor changed")
 write_if_changed(path, original, source, "zero-initialize x86 execution test contexts")
 
+# Instrument the Linux host-side offline suite (including libtrt itself) with
+# AddressSanitizer. Keep Windows-targeted guest PE compilation untouched.
+path, source = read("tools/build-test.sh")
+original = source
+host_flags = {
+    "clang++ -std=c++20 -O2": "clang++ -std=c++20 -O1 -g -fsanitize=address -fno-omit-frame-pointer",
+    "clang++ -O2 -Wall": "clang++ -O1 -g -fsanitize=address -fno-omit-frame-pointer -Wall",
+    "clang -std=gnu11 -O2": "clang -std=gnu11 -O1 -g -fsanitize=address -fno-omit-frame-pointer",
+    "clang -O2 -Wall": "clang -O1 -g -fsanitize=address -fno-omit-frame-pointer -Wall",
+}
+for old, new in host_flags.items():
+    source = source.replace(old, new)
+if source == original:
+    raise SystemExit("build-test.sh: no host compiler flags matched for ASan instrumentation")
+write_if_changed(path, original, source, "AddressSanitizer instrumentation for host offline tests")
+
 print("Tiramisu v0.2.54.0 UWP compatibility patch completed.")
