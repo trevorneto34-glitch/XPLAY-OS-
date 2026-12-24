@@ -394,7 +394,7 @@ if "FreeEnvironmentStringsW" not in source:
     anchor = "    GetEnvironmentStringsW"
     if anchor not in source:
         raise SystemExit("kernel32.def: GetEnvironmentStringsW export anchor changed")
-    source = source.replace(anchor, anchor + "\\n    FreeEnvironmentStringsW", 1)
+    source = source.replace(anchor, anchor + "\n    FreeEnvironmentStringsW", 1)
 write_if_changed(path, original, source, "export FreeEnvironmentStringsW for game-shaped guest link")
 
 # Instrument the Linux host-side offline suite (including libtrt itself) with
