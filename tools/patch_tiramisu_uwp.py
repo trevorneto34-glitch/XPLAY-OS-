@@ -232,6 +232,19 @@ elif new_decl not in source:
 write_if_changed(path, original, source, "x86 cdecl C ABI")
 
 
+# WinePort BeginPaint test must provide the full x64 PAINTSTRUCT size.
+# The upstream bridge writes 72 bytes; the fixture's former 64-byte buffer
+# caused an AddressSanitizer stack-buffer-overflow before the assertions ran.
+path, source = read("tests/test_user32_wineport.cpp")
+original = source
+old_paint = "    u8 ps[64] = {};"
+new_paint = "    u8 ps[72] = {};"
+if old_paint in source:
+    source = source.replace(old_paint, new_paint, 1)
+elif new_paint not in source:
+    raise SystemExit("test_user32_wineport.cpp: BeginPaint buffer anchor changed")
+write_if_changed(path, original, source, "WinePort BeginPaint x64 PAINTSTRUCT test buffer")
+
 # x86 parity: MSVC has no __builtin_popcount. Fold the low byte and use a
 # 16-bit parity lookup constant; this is compiler-independent.
 path, source = read("src/trt/x86_32.cpp")
