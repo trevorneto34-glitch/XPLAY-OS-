@@ -69,11 +69,11 @@ eventos do host.
 
 ### H3 — biblioteca com diretório completo
 
-O importador atual copia somente um arquivo `.exe`. Isso é insuficiente para
-muitos jogos, que dependem de DLLs, assets, subpastas e arquivos de dados.
-Evoluir a importação para preservar a pasta do jogo e permitir selecionar o
-executável principal dentro dela. O caminho persistido deve apontar para o
-executável dentro da pasta importada.
+O importador foi evoluído nesta branch para copiar recursivamente a pasta que
+contém o `.exe` selecionado, preservando DLLs, assets e subpastas, e persistir
+o caminho do executável e a raiz do jogo em `games.json`. Essa mudança ainda
+precisa passar pela build UWP e por validação no Xbox; pastas muito grandes
+podem exigir futuramente progresso, cancelamento e limites de espaço.
 
 ### H4 — primeira execução controlada
 
