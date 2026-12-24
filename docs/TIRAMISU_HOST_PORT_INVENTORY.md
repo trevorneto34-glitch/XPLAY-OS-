@@ -106,3 +106,26 @@ A próxima alteração de código só deve ser feita depois de identificar as
 dependências reais do bootstrap e do executor. Não adicionar exports
 “StartGame” que apenas retornem sucesso, nem marcar um jogo como running
 antes de o guest entrar no caminho de execução.
+
+
+## PE32 guest-memory portability slice
+
+Commit `25788142197f537813fa331b00702a38ae3b9080` extends the release-pinned
+UWP compatibility patch for `src/trt/x86_exec.cpp`:
+
+- The Windows 4 GiB guest reservation now uses `VirtualAllocFromApp` for both
+  reservation and page commitment, rather than desktop `VirtualAlloc`.
+- The reservation remains sparse. The old implementation committed and marked
+  the full 4 GiB range immediately; the patched implementation leaves pages
+  uncommitted until `x86_mem_commit()` requests the loader, stack, TLS, or
+  guest pages.
+- The Linux path retains its existing `mmap`/`mprotect` reservation and now
+  also benefits from the same lazy-commit policy.
+
+This is a prerequisite portability fix for the PE32 executor, **not yet an
+execution integration**. The current XPlayRuntime project still does not compile
+and expose the complete `x86_exec.cpp` execution path, and no guest entrypoint
+is called by this change. The patch must pass the pinned offline gate and the
+Windows UWP build before we treat the memory adaptation as validated. Xbox
+runtime address-space availability and real guest execution still require
+device validation.
