@@ -12,6 +12,7 @@ namespace XPLAY_OS
         internal string Id { get; set; }
         internal string Name { get; set; }
         internal string ExecutablePath { get; set; }
+        internal string GameDirectoryPath { get; set; }
         internal string AddedUtc { get; set; }
     }
 
@@ -33,19 +34,29 @@ namespace XPLAY_OS
             if (selectedFile == null)
                 return null;
 
+            StorageFolder sourceFolder = await selectedFile.GetParentAsync();
+            if (sourceFolder == null)
+                throw new InvalidOperationException(
+                    "Não foi possível acessar a pasta que contém o executável.");
+
             StorageFolder gamesFolder = await ApplicationData.Current.LocalFolder
                 .CreateFolderAsync(GamesFolderName, CreationCollisionOption.OpenIfExists);
 
             string id = Guid.NewGuid().ToString("N");
             StorageFolder gameFolder = await gamesFolder.CreateFolderAsync(id);
-            StorageFile storedFile = await selectedFile.CopyAsync(
-                gameFolder, selectedFile.Name, NameCollisionOption.GenerateUniqueName);
+            StorageFile storedExecutable = await CopyFolderContentsAsync(
+                sourceFolder, gameFolder, selectedFile.Path);
+
+            if (storedExecutable == null)
+                throw new InvalidOperationException(
+                    "O executável selecionado não foi encontrado na cópia da pasta.");
 
             var entry = new GameEntry
             {
                 Id = id,
                 Name = System.IO.Path.GetFileNameWithoutExtension(selectedFile.Name),
-                ExecutablePath = storedFile.Path,
+                ExecutablePath = storedExecutable.Path,
+                GameDirectoryPath = gameFolder.Path,
                 AddedUtc = DateTimeOffset.UtcNow.ToString("o")
             };
 
@@ -53,6 +64,45 @@ namespace XPLAY_OS
             entries.Add(entry);
             await SaveGamesAsync(entries);
             return entry;
+        }
+
+        // Copy the complete directory tree beside the selected EXE. Games
+        // commonly need sibling DLLs, engine folders and data files at launch.
+        private static async Task<StorageFile> CopyFolderContentsAsync(
+            StorageFolder source,
+            StorageFolder destination,
+            string selectedSourcePath)
+        {
+            StorageFile selectedCopy = null;
+            IReadOnlyList<IStorageItem> items = await source.GetItemsAsync();
+
+            foreach (IStorageItem item in items)
+            {
+                StorageFolder sourceSubfolder = item as StorageFolder;
+                if (sourceSubfolder != null)
+                {
+                    StorageFolder destinationSubfolder = await destination.CreateFolderAsync(
+                        sourceSubfolder.Name, CreationCollisionOption.OpenIfExists);
+                    StorageFile nestedCopy = await CopyFolderContentsAsync(
+                        sourceSubfolder, destinationSubfolder, selectedSourcePath);
+                    if (nestedCopy != null)
+                        selectedCopy = nestedCopy;
+                    continue;
+                }
+
+                StorageFile sourceFile = item as StorageFile;
+                if (sourceFile == null)
+                    continue;
+
+                StorageFile copiedFile = await sourceFile.CopyAsync(
+                    destination, sourceFile.Name, NameCollisionOption.GenerateUniqueName);
+
+                if (string.Equals(sourceFile.Path, selectedSourcePath,
+                    StringComparison.OrdinalIgnoreCase))
+                    selectedCopy = copiedFile;
+            }
+
+            return selectedCopy;
         }
 
         internal static async Task<IList<GameEntry>> GetGamesAsync()
@@ -75,6 +125,7 @@ namespace XPLAY_OS
                     Id = item.GetNamedString("id", ""),
                     Name = item.GetNamedString("name", "Jogo"),
                     ExecutablePath = item.GetNamedString("executablePath", ""),
+                    GameDirectoryPath = item.GetNamedString("gameDirectoryPath", ""),
                     AddedUtc = item.GetNamedString("addedUtc", "")
                 });
             }
@@ -90,6 +141,7 @@ namespace XPLAY_OS
                 item["id"] = JsonValue.CreateStringValue(entry.Id ?? "");
                 item["name"] = JsonValue.CreateStringValue(entry.Name ?? "Jogo");
                 item["executablePath"] = JsonValue.CreateStringValue(entry.ExecutablePath ?? "");
+                item["gameDirectoryPath"] = JsonValue.CreateStringValue(entry.GameDirectoryPath ?? "");
                 item["addedUtc"] = JsonValue.CreateStringValue(entry.AddedUtc ?? "");
                 array.Add(item);
             }

@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - integration/tiramisu-uwp-unification
+      - integration/tiramisu-host-port
 
 jobs:
   build:
