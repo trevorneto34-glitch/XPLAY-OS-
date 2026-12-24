@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - integration/tiramisu-uwp-unification
+      - integration/tiramisu-host-port
   pull_request:
     branches:
       - integration/tiramisu-uwp-unification
+      - integration/tiramisu-host-port
   workflow_dispatch:
 
 permissions:
