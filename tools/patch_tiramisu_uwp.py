@@ -341,6 +341,49 @@ elif "        x86_context c{};\n        setup(&c);" not in source:
     raise SystemExit("test_x86_exec.cpp: context fixture initialization anchor changed")
 write_if_changed(path, original, source, "zero-initialize x86 execution test contexts")
 
+# The game-shaped guest owns the block returned by GetEnvironmentStringsW.
+# Windows requires FreeEnvironmentStringsW; without it this fixture leaks one
+# allocation and LeakSanitizer correctly fails test_game_boot. Patch both the
+# guest import/use and the host resolver thunk in the ephemeral test checkout.
+path, source = read("src/guest/guest_game.c")
+original = source
+old_import = "__attribute__((dllimport)) const u16* GSTD GetEnvironmentStringsW(void);"
+new_import = old_import + "\\n__attribute__((dllimport)) int GSTD FreeEnvironmentStringsW(const u16* block);"
+if old_import in source:
+    source = source.replace(old_import, new_import, 1)
+elif new_import not in source:
+    raise SystemExit("guest_game.c: environment import anchor changed")
+old_scan_end = """    if (p[0] == 0 && p[1] == 0) break;  // end of the block
+  }
+
+  // 6. module path must be the Z:\\\\ virtual drive"""
+new_scan_end = """    if (p[0] == 0 && p[1] == 0) break;  // end of the block
+  }
+  if (env) FreeEnvironmentStringsW(env);
+
+  // 6. module path must be the Z:\\\\ virtual drive"""
+if old_scan_end in source:
+    source = source.replace(old_scan_end, new_scan_end, 1)
+elif new_scan_end not in source:
+    raise SystemExit("guest_game.c: environment scan cleanup anchor changed")
+write_if_changed(path, original, source, "free guest environment block after inspection")
+
+path, source = read("tests/test_game_boot.cpp")
+original = source
+old_decl = "const u16* TRT_STDCALL trt_GetEnvironmentStringsW();"
+new_decl = old_decl + "\\nint TRT_STDCALL trt_FreeEnvironmentStringsW(const u16*);"
+if old_decl in source:
+    source = source.replace(old_decl, new_decl, 1)
+elif new_decl not in source:
+    raise SystemExit("test_game_boot.cpp: environment bridge declaration changed")
+old_thunk = '      {"GetEnvironmentStringsW", (void*)&trt_GetEnvironmentStringsW},'
+new_thunk = old_thunk + '\\n      {"FreeEnvironmentStringsW", (void*)&trt_FreeEnvironmentStringsW},'
+if old_thunk in source:
+    source = source.replace(old_thunk, new_thunk, 1)
+elif new_thunk not in source:
+    raise SystemExit("test_game_boot.cpp: environment resolver thunk changed")
+write_if_changed(path, original, source, "wire FreeEnvironmentStringsW into game boot fixture")
+
 # Instrument the Linux host-side offline suite (including libtrt itself) with
 # AddressSanitizer. Keep Windows-targeted guest PE compilation untouched.
 path, source = read("tools/build-test.sh")
