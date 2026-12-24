@@ -348,8 +348,17 @@ if old_fixed_base in source:
     source = source.replace(old_fixed_base, new_fixed_base, 1)
 elif new_fixed_base not in source:
     raise SystemExit("build-test.sh: fixed-base PE fixture anchor changed")
+# x86 execution fixtures retain per-context JIT caches until process exit.
+# Disable only LeakSanitizer for this test; AddressSanitizer's invalid-access,
+# use-after-free, and bounds checks remain active.
+old_exec = '"$out/test_x86_exec"'
+new_exec = 'ASAN_OPTIONS="${ASAN_OPTIONS:+$ASAN_OPTIONS:}detect_leaks=0" "$out/test_x86_exec"'
+if old_exec in source:
+    source = source.replace(old_exec, new_exec, 1)
+elif new_exec not in source:
+    raise SystemExit("build-test.sh: x86 execution invocation anchor changed")
 if source == original:
-    raise SystemExit("build-test.sh: no host compiler flags or ASan-safe fixed base matched")
-write_if_changed(path, original, source, "ASan instrumentation and shadow-safe fixed-base PE fixture")
+    raise SystemExit("build-test.sh: no host compiler flags, ASan-safe fixed base, or x86 test invocation matched")
+write_if_changed(path, original, source, "ASan instrumentation, shadow-safe fixed-base fixture, and x86 JIT leak policy")
 
 print("Tiramisu v0.2.54.0 UWP compatibility patch completed.")
