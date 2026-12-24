@@ -249,4 +249,18 @@ elif new_emit not in source:
     raise SystemExit("bridge_dsound.cpp: sink dispatch changed unexpectedly")
 write_if_changed(path, original, source, "DirectSound audio hook ABI-safe dispatch")
 
+# The upstream execution test creates stack x86_context fixtures with
+# indeterminate scalar members. x86_cpu_init() intentionally preserves the
+# prior memory base/log and destroys the prior stop_flag, so fixtures must be
+# value-initialized before their first call. Patch only the ephemeral CI copy.
+path, source = read("tests/test_x86_exec.cpp")
+original = source
+old_fixture = "        x86_context c;\\n        setup(&c);"
+new_fixture = "        x86_context c{};\\n        setup(&c);"
+if old_fixture in source:
+    source = source.replace(old_fixture, new_fixture)
+elif "        x86_context c{};\\n        setup(&c);" not in source:
+    raise SystemExit("test_x86_exec.cpp: context fixture initialization anchor changed")
+write_if_changed(path, original, source, "zero-initialize x86 execution test contexts")
+
 print("Tiramisu v0.2.54.0 UWP compatibility patch completed.")
