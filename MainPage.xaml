@@ -107,224 +107,48 @@
 
             <Grid x:Name="HomePanel"
                   Visibility="Visible">
-
                 <ScrollViewer VerticalScrollBarVisibility="Hidden"
                               HorizontalScrollBarVisibility="Disabled">
-
                     <StackPanel>
-
-                        <Border Height="270"
-                                CornerRadius="20"
-                                Padding="28"
-                                Background="#142B49"
-                                BorderBrush="#285477"
-                                BorderThickness="1">
-
-                            <Grid>
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="1.3*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0"
-                                            VerticalAlignment="Center">
-
-                                    <TextBlock Text="BEM-VINDO AO XPLAY"
-                                               Foreground="#4DD9FF"
-                                               FontSize="12"
-                                               FontWeight="Bold"/>
-
-                                    <TextBlock Text="SEU UNIVERSO DE JOGOS."
-                                               Foreground="White"
-                                               FontSize="31"
-                                               FontWeight="Bold"
-                                               TextWrapping="Wrap"
-                                               Margin="0,13,0,8"/>
-
-                                    <TextBlock Text="Sua biblioteca, suas plataformas e suas aventuras em uma única experiência."
-                                               Foreground="#B7C9DF"
-                                               FontSize="15"
-                                               TextWrapping="Wrap"
-                                               Margin="0,0,0,20"/>
-
-                                    <Button Content="EXPLORAR JOGOS"
-                                            Style="{StaticResource PrimaryButton}"
-                                            HorizontalAlignment="Left"
-                                            Click="Explore_Click"/>
-
-                                </StackPanel>
-
-                                <Grid Grid.Column="1">
-
-                                    <Ellipse Width="220"
-                                             Height="220"
-                                             Fill="#0B4779"
-                                             Opacity="0.7"
-                                             HorizontalAlignment="Center"
-                                             VerticalAlignment="Center"/>
-
-                                    <Ellipse Width="160"
-                                             Height="160"
-                                             Fill="#087EBD"
-                                             Opacity="0.8"
-                                             HorizontalAlignment="Center"
-                                             VerticalAlignment="Center"/>
-
-                                    <TextBlock Text="X"
-                                               Foreground="White"
-                                               FontSize="115"
-                                               FontWeight="Bold"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"/>
-
-                                </Grid>
-
-                            </Grid>
-
+                        <TextBlock Text="CONTINUAR JOGANDO"
+                                   Foreground="White"
+                                   FontSize="26"
+                                   FontWeight="Bold"
+                                   Margin="0,12,0,12"/>
+                        <Border Background="#111A2B" CornerRadius="14"
+                                BorderBrush="#263D59" BorderThickness="1"
+                                Padding="22">
+                            <StackPanel>
+                                <TextBlock Text="SEUS JOGOS RECENTES"
+                                           Foreground="#4DD9FF"
+                                           FontSize="12" FontWeight="Bold"/>
+                                <TextBlock Text="Os jogos que você abrir pela Steam, Epic ou Games Zoocers aparecerão aqui."
+                                           Foreground="#AFC2DA" FontSize="15"
+                                           TextWrapping="Wrap" Margin="0,9,0,0"/>
+                            </StackPanel>
                         </Border>
-
-                        <TextBlock Text="CONTINUE JOGANDO"
-                                   Foreground="White"
-                                   FontSize="22"
-                                   FontWeight="Bold"
-                                   Margin="0,25,0,12"/>
-
-                        <Grid>
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Button Grid.Column="0"
-                                    Background="#1C3455"
-                                    BorderBrush="#31577D"
-                                    BorderThickness="1"
-                                    Padding="16"
-                                    Margin="0,0,7,0"
-                                    Click="Games_Click">
-
-                                <StackPanel VerticalAlignment="Bottom"
-                                            HorizontalAlignment="Left">
-
-                                    <TextBlock Text="XPLAY LIBRARY"
-                                               Foreground="#69D9FF"
-                                               FontSize="11"/>
-
-                                    <TextBlock Text="Meus jogos"
-                                               Foreground="White"
-                                               FontSize="20"
-                                               FontWeight="Bold"
-                                               Margin="0,8,0,3"/>
-
-                                    <TextBlock Text="Sua coleção pessoal"
-                                               Foreground="#B7C9DF"
-                                               FontSize="12"/>
-
-                                </StackPanel>
-
-                            </Button>
-
-                            <Button Grid.Column="1"
-                                    Background="#30284D"
-                                    BorderBrush="#514274"
-                                    BorderThickness="1"
-                                    Padding="16"
-                                    Margin="4,0"
-                                    Click="Steam_Click">
-
-                                <StackPanel VerticalAlignment="Bottom"
-                                            HorizontalAlignment="Left">
-
-                                    <TextBlock Text="PC GAMING"
-                                               Foreground="#C4A8FF"
-                                               FontSize="11"/>
-
-                                    <TextBlock Text="Steam"
-                                               Foreground="White"
-                                               FontSize="20"
-                                               FontWeight="Bold"
-                                               Margin="0,8,0,3"/>
-
-                                    <TextBlock Text="Catálogo Steam"
-                                               Foreground="#D0C4E8"
-                                               FontSize="12"/>
-
-                                </StackPanel>
-
-                            </Button>
-
-                            <Button Grid.Column="2"
-                                    Background="#174344"
-                                    BorderBrush="#286A68"
-                                    BorderThickness="1"
-                                    Padding="16"
-                                    Margin="7,0,0,0"
-                                    Click="Epic_Click">
-
-                                <StackPanel VerticalAlignment="Bottom"
-                                            HorizontalAlignment="Left">
-
-                                    <TextBlock Text="PC GAMING"
-                                               Foreground="#7FFFE0"
-                                               FontSize="11"/>
-
-                                    <TextBlock Text="Epic Games"
-                                               Foreground="White"
-                                               FontSize="20"
-                                               FontWeight="Bold"
-                                               Margin="0,8,0,3"/>
-
-                                    <TextBlock Text="Área Epic Games"
-                                               Foreground="#B5E5DB"
-                                               FontSize="12"/>
-
-                                </StackPanel>
-
-                            </Button>
-
-                        </Grid>
-
-                        <TextBlock Text="ACESSO RÁPIDO"
-                                   Foreground="White"
-                                   FontSize="21"
-                                   FontWeight="Bold"
-                                   Margin="0,25,0,12"/>
-
-                        <Grid Margin="0,0,0,20">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Button Grid.Column="0"
-                                    Content="MEUS JOGOS"
-                                    Style="{StaticResource ActionButton}"
-                                    Margin="0,0,7,0"
-                                    Click="Games_Click"/>
-
-                            <Button Grid.Column="1"
-                                    Content="GAME SOURCES"
-                                    Style="{StaticResource ActionButton}"
-                                    Margin="4,0"
-                                    Click="GameSources_Click"/>
-
-                            <Button Grid.Column="2"
-                                    Content="CONFIGURAÇÕES"
-                                    Style="{StaticResource ActionButton}"
-                                    Margin="7,0,0,0"
-                                    Click="Settings_Click"/>
-
-                        </Grid>
-
+                        <TextBlock Text="ÚLTIMOS JOGOS"
+                                   Foreground="White" FontSize="22"
+                                   FontWeight="Bold" Margin="0,24,0,12"/>
+                        <Border Background="#111A2B" CornerRadius="14"
+                                BorderBrush="#263D59" BorderThickness="1"
+                                Padding="22">
+                            <TextBlock Text="Seu histórico de jogos será reunido aqui, independentemente da origem."
+                                       Foreground="#AFC2DA" FontSize="14"
+                                       TextWrapping="Wrap"/>
+                        </Border>
+                        <TextBlock Text="RECOMENDAÇÕES"
+                                   Foreground="White" FontSize="22"
+                                   FontWeight="Bold" Margin="0,24,0,12"/>
+                        <Border Background="#142B49" CornerRadius="14"
+                                BorderBrush="#285477" BorderThickness="1"
+                                Padding="22" Margin="0,0,0,24">
+                            <TextBlock Text="Sugestões de jogos aparecerão nesta seção."
+                                       Foreground="#C1D2E8" FontSize="14"
+                                       TextWrapping="Wrap"/>
+                        </Border>
                     </StackPanel>
-
                 </ScrollViewer>
-
             </Grid>
 
             <!-- GAMES -->
@@ -481,12 +305,12 @@
                                    FontWeight="Bold"
                                    Margin="0,8,0,5"/>
 
-                        <TextBlock Text="GAME SOURCES"
+                        <TextBlock Text="GAMES ZOOCERS"
                                    Foreground="White"
                                    FontSize="34"
                                    FontWeight="Bold"/>
 
-                        <TextBlock Text="Descubra, organize e conecte suas fontes de jogos."
+                        <TextBlock Text="Jogos adicionados por catálogo JSON e arquivos avulsos."
                                    Foreground="#91A1BA"
                                    FontSize="15"
                                    Margin="0,5,0,20"
@@ -500,19 +324,19 @@
 
                             <StackPanel>
 
-                                <TextBlock Text="DISCOVERY CENTER"
+                                <TextBlock Text="JSON + ARQUIVOS AVULSOS"
                                            Foreground="#4DD9FF"
                                            FontSize="12"
                                            FontWeight="Bold"/>
 
-                                <TextBlock Text="UM UNIVERSO DE JOGOS."
+                                <TextBlock Text="SEUS JOGOS EM UM SÓ LUGAR."
                                            Foreground="White"
                                            FontSize="27"
                                            FontWeight="Bold"
                                            TextWrapping="Wrap"
                                            Margin="0,10,0,7"/>
 
-                                <TextBlock Text="Centralize catálogos e informações de jogos em uma única interface."
+                                <TextBlock Text="Esta área será dedicada às fontes JSON e aos jogos instalados por arquivos avulsos."
                                            Foreground="#C1D2E8"
                                            FontSize="15"
                                            TextWrapping="Wrap"/>
@@ -521,7 +345,7 @@
 
                         </Border>
 
-                        <TextBlock Text="EXPLORE"
+                        <TextBlock Text="FORMAS DE ADICIONAR JOGOS"
                                    Foreground="White"
                                    FontSize="22"
                                    FontWeight="Bold"
@@ -548,13 +372,13 @@
                                                FontSize="13"
                                                FontWeight="Bold"/>
 
-                                    <TextBlock Text="CATÁLOGOS"
+                                    <TextBlock Text="CATÁLOGO JSON"
                                                Foreground="White"
                                                FontSize="15"
                                                FontWeight="Bold"
                                                Margin="0,10,0,5"/>
 
-                                    <TextBlock Text="Explore jogos."
+                                    <TextBlock Text="Carregar jogos por uma fonte JSON."
                                                Foreground="#B8D0E6"
                                                FontSize="12"
                                                TextWrapping="Wrap"/>
@@ -576,13 +400,13 @@
                                                FontSize="13"
                                                FontWeight="Bold"/>
 
-                                    <TextBlock Text="FONTES"
+                                    <TextBlock Text="ARQUIVOS"
                                                Foreground="White"
                                                FontSize="15"
                                                FontWeight="Bold"
                                                Margin="0,10,0,5"/>
 
-                                    <TextBlock Text="Organize serviços."
+                                    <TextBlock Text="Adicionar jogos por arquivos avulsos."
                                                Foreground="#D0C4E8"
                                                FontSize="12"
                                                TextWrapping="Wrap"/>
@@ -604,13 +428,13 @@
                                                FontSize="13"
                                                FontWeight="Bold"/>
 
-                                    <TextBlock Text="BIBLIOTECA"
+                                    <TextBlock Text="GAMES ZOOCERS"
                                                Foreground="White"
                                                FontSize="15"
                                                FontWeight="Bold"
                                                Margin="0,10,0,5"/>
 
-                                    <TextBlock Text="Reúna seus jogos."
+                                    <TextBlock Text="Jogos desta área serão listados aqui."
                                                Foreground="#B5E5DB"
                                                FontSize="12"
                                                TextWrapping="Wrap"/>
@@ -630,18 +454,18 @@
 
                             <StackPanel>
 
-                                <TextBlock Text="FONTES CONECTADAS"
+                                <TextBlock Text="FONTES JSON E ARQUIVOS"
                                            Foreground="#4DD9FF"
                                            FontSize="12"
                                            FontWeight="Bold"/>
 
-                                <TextBlock Text="Nenhuma fonte adicionada"
+                                <TextBlock Text="Integração aguardando implementação"
                                            Foreground="White"
                                            FontSize="21"
                                            FontWeight="Bold"
                                            Margin="0,9,0,5"/>
 
-                                <TextBlock Text="Quando a função de conexão estiver implementada, suas fontes aparecerão aqui."
+                                <TextBlock Text="A interface está separada. A leitura real dos JSON e a instalação dos arquivos ainda precisam ser conectadas ao executor."
                                            Foreground="#AFC2DA"
                                            FontSize="14"
                                            TextWrapping="Wrap"/>
@@ -923,10 +747,10 @@
                             Margin="0,0,0,9"
                             Click="Home_Click"/>
 
-                    <Button Content="▣    MEUS JOGOS"
+                    <Button Content="✧    GAMES ZOOCERS"
                             Style="{StaticResource NavigationButton}"
                             Margin="0,0,0,9"
-                            Click="Games_Click"/>
+                            Click="GameSources_Click"/>
 
                     <Button Content="S    STEAM"
                             Style="{StaticResource NavigationButton}"
@@ -938,7 +762,7 @@
                             Margin="0,0,0,9"
                             Click="Epic_Click"/>
 
-                    <Button Content="✧    GAME SOURCES"
+                    <Button Content="✧    GAMES ZOOCERS"
                             Style="{StaticResource NavigationButton}"
                             Margin="0,0,0,9"
                             Click="GameSources_Click"/>
